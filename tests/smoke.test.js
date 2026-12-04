@@ -28,6 +28,7 @@ import {
 } from "../js/progress.js";
 import { ENABLED_TABS, MAP_LISTS, WEAPONS_FOUND_KEY, filterStorageKey, isTabEnabled, readFilters, readIdList, writeFilters, writeIdList } from "../js/config.js";
 import { filterPois, gameToLngLat, lngLatToTile, MAP_BOUNDS } from "../js/poi-map.js";
+import { groupPois } from "../js/poi-groups.js";
 import { clusterLocations, illustrationCredits, mapViewForCar, mapViewForPoints, parseRoute, payoutLine, renderCard, renderMain, skillTotals, stealTotals } from "../js/render.js";
 import { validateAll } from "../scripts/schema.js";
 import { loadData } from "../scripts/validate.js";
@@ -829,8 +830,21 @@ test("All tab uses GTAVIMap tiles and can filter places", () => {
   assert.match(page, /data-poi-group-toggle="places"/);
   assert.match(page, /data-poi-group-toggle="explore"/);
   assert.match(page, /data-poi-group-toggle="vehicles"/);
-  assert.match(page, /data-poi-group-toggle="vehicles-boats"/);
+  assert.match(page, /data-poi-group-toggle="collectibles-cards"/);
+  assert.match(page, /data-poi-group-toggle="activities-missions"/);
+  assert.match(page, /data-poi-group-toggle="places-fuel"/);
+  assert.match(page, /data-poi-group-toggle="vehicles-boats-kayaks"/);
+  assert.match(page, /data-poi-group-toggle="vehicles-aircraft-helicopters"/);
   assert.match(page, /data-poi-group-toggle="vehicles-cars-classic"/);
+  const tree = groupPois(data.pois.categories, data.pois.items, "");
+  assert.deepEqual(tree.missing, []);
+  assert.equal(tree.groups.reduce((sum, group) => sum + group.count, 0), data.pois.items.length);
+  const aircraft = tree.groups.find((group) => group.id === "vehicles").children.filter((child) => child.id.startsWith("vehicles-aircraft-"));
+  assert.equal(aircraft.reduce((sum, child) => sum + child.count, 0) > 200, true);
+  for (const child of tree.groups) {
+    assert.equal(child.children.reduce((sum, sub) => sum + sub.count, 0), child.count);
+    for (const sub of child.children) assert.equal(sub.children, null);
+  }
   assert.match(page, />Show all</);
   assert.match(page, />Hide all</);
   assert.match(page, /Hide completed/);
