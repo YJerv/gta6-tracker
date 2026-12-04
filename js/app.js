@@ -220,6 +220,7 @@ function render() {
   syncDockHeight();
   if (about) about.textContent = illustrationCredits(state.data.story).join("\n\n");
   paintAllMap();
+  watchMapSize();
   if (state.pendingScroll != null) {
     const top = state.pendingScroll;
     state.pendingScroll = null;
@@ -789,12 +790,39 @@ function refitMap() {
   applyMapTransform(state.mapView, { instant: true });
 }
 
+let mapSizeObserver = null;
+const seenMapSize = new Map();
+
+function watchMapSize() {
+  if (typeof ResizeObserver !== "function") return;
+  if (!mapSizeObserver) {
+    mapSizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const width = Math.round(entry.contentRect.width);
+        const height = Math.round(entry.contentRect.height);
+        if (width < 2 || height < 2) continue;
+        const key = `${width}x${height}`;
+        if (seenMapSize.get(entry.target) === key) continue;
+        seenMapSize.set(entry.target, key);
+        if (entry.target.matches("[data-all-stage]")) paintAllMap();
+        else refitMap();
+      }
+    });
+  }
+  mapSizeObserver.disconnect();
+  for (const stage of document.querySelectorAll("[data-all-stage], [data-map-stage]")) mapSizeObserver.observe(stage);
+}
+
 function setMapOpen(open) {
   state.mapOpen = open;
   document.body.classList.toggle("map-open", open);
-  requestAnimationFrame(() => {
+  const settle = () => {
     refitMap();
     paintAllMap();
+  };
+  requestAnimationFrame(() => {
+    settle();
+    requestAnimationFrame(settle);
   });
 }
 
@@ -967,7 +995,10 @@ function paintAllMap() {
         }
       };
       for (const image of images) image.addEventListener("load", finish);
-      for (const image of images) image.addEventListener("error", finish);
+      for (const image of images) image.addEventListener("error", () => {
+        image.remove();
+        finish();
+      });
       finish();
     }
   }
@@ -1151,6 +1182,15 @@ function mapChrome(node) {
   return node.closest(".poi-filters, .poi-card, .map-zoom, .all-map-credit, [data-poi-filters], [data-map-open], [data-map-close], [data-all-zoom], [data-map-zoom], [data-clear]");
 }
 
+function touchOnStage(touch, selector) {
+  const node = touch.target;
+  if (!(node instanceof Element)) return false;
+  const stage = node.closest(selector);
+  if (!stage || mapChrome(node)) return false;
+  const rect = stage.getBoundingClientRect();
+  return touch.clientX >= rect.left && touch.clientX < rect.right && touch.clientY >= rect.top && touch.clientY < rect.bottom;
+}
+
 function rememberTouches(store, event, accept) {
   let added = 0;
   for (const touch of event.changedTouches) {
@@ -1179,10 +1219,7 @@ function dropTouches(store, event) {
 
 function onAllTouchStart(event) {
   if (!state) return;
-  const added = rememberTouches(allTouches, event, (touch) => {
-    const node = touch.target;
-    return node instanceof Element && node.closest(".all-map") && !mapChrome(node);
-  });
+  const added = rememberTouches(allTouches, event, (touch) => touchOnStage(touch, "[data-all-stage]"));
   if (!added) return;
   ensurePoiView();
   if (allTouches.size >= 2) {
@@ -1239,10 +1276,7 @@ function onAllTouchEnd(event) {
 
 function onCarTouchStart(event) {
   if (!state) return;
-  const added = rememberTouches(carTouches, event, (touch) => {
-    const node = touch.target;
-    return node instanceof Element && node.closest("[data-map-stage]") && !mapChrome(node);
-  });
+  const added = rememberTouches(carTouches, event, (touch) => touchOnStage(touch, "[data-map-stage]"));
   if (!added) return;
   if (carTouches.size >= 2) {
     const [first, second] = [...carTouches.values()];
@@ -1289,7 +1323,7 @@ function onCarTouchEnd(event) {
 function blockPageGesture(event) {
   const node = event.target;
   if (!(node instanceof Element)) return;
-  if (node.closest("[data-all-stage], [data-map-stage], .all-map")) event.preventDefault();
+  if (node.closest("[data-all-stage], [data-map-stage]") && !mapChrome(node)) event.preventDefault();
 }
 
 function onMapPointerEnd(event) {
