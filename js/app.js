@@ -441,6 +441,15 @@ function onClick(event) {
     }
     return;
   }
+  const layerToggle = target.closest("[data-map-layer]");
+  if (layerToggle) {
+    const key = layerToggle.dataset.mapLayer === "areas" ? "showAreas" : "showNames";
+    state.poiUi[key] = state.poiUi[key] === false;
+    writePoiFilters();
+    layerToggle.setAttribute("aria-pressed", state.poiUi[key] ? "true" : "false");
+    paintAllMap();
+    return;
+  }
   if (target.closest("[data-map-open]")) {
     setMapOpen(true);
     return;
@@ -895,7 +904,7 @@ function applyMapTransform(view, options) {
 }
 
 function emptyPoiUi() {
-  return { q: "", hidden: [], hideDone: false, favOnly: false, openGroups: [] };
+  return { q: "", hidden: [], hideDone: false, favOnly: false, openGroups: [], showNames: true, showAreas: true };
 }
 
 function readPoiUi(storage) {
@@ -908,6 +917,8 @@ function readPoiUi(storage) {
       hideDone: Boolean(raw.hideDone),
       favOnly: Boolean(raw.favOnly),
       openGroups: Array.isArray(raw.openGroups) ? raw.openGroups.filter((key) => typeof key === "string" && key.length > 0 && key.length < 80) : [],
+      showNames: raw.showNames !== false,
+      showAreas: raw.showAreas !== false,
     };
   } catch {
     return emptyPoiUi();
@@ -916,8 +927,8 @@ function readPoiUi(storage) {
 
 function writePoiFilters() {
   try {
-    const { q, hidden, hideDone, favOnly, openGroups } = state.poiUi;
-    localStorage.setItem(POI_FILTER_KEY, JSON.stringify({ q, hidden, hideDone, favOnly, openGroups }));
+    const { q, hidden, hideDone, favOnly, openGroups, showNames, showAreas } = state.poiUi;
+    localStorage.setItem(POI_FILTER_KEY, JSON.stringify({ q, hidden, hideDone, favOnly, openGroups, showNames, showAreas }));
   } catch {
     /* The filter still applies for this visit. */
   }
@@ -1042,6 +1053,7 @@ function paintAllMap() {
     pinHtml += `<button type="button" class="poi-marker${done ? " is-done" : ""}${fav ? " is-fav" : ""}${selected}" data-poi="${escapeHtml(item.id)}" style="left:${entry.sx}px;top:${entry.sy}px;--poi:${escapeHtml(categoryColor(item.categoryKey))}" aria-label="${escapeHtml(item.name)}, ${escapeHtml(item.category)}"><span>${escapeHtml(letter)}</span></button>`;
   }
   pins.innerHTML = pinHtml;
+  paintMapLayers(originX, originY, view.zoom, width, height);
   const selected = state.poiId ? state.data.pois.items.find((item) => item.id === state.poiId) : null;
   if (!selected) {
     card.hidden = true;
@@ -1066,6 +1078,54 @@ function paintAllMap() {
       <button type="button" class="car-found" data-tick="poiDone:${escapeHtml(selected.id)}" aria-pressed="${done ? "true" : "false"}"><span class="tick-box"></span><span>${done ? "Complete" : "Mark complete"}</span></button>
       <button type="button" class="car-found poi-fav-btn" data-tick="poiFav:${escapeHtml(selected.id)}" aria-pressed="${fav ? "true" : "false"}"><span class="tick-box"></span><span>${fav ? "Favourite" : "Add favourite"}</span></button>
     </div>`;
+}
+
+function projectGame(x, y, originX, originY, zoom) {
+  const geo = gameToLngLat(x, y);
+  const tile = lngLatToTile(geo.lng, geo.lat, zoom);
+  return { sx: originX + tile.tx * 256, sy: originY + tile.ty * 256 };
+}
+
+function labelVisible(item, zoom) {
+  if (zoom < item.minZoom) return false;
+  if (item.maxZoom != null && zoom > item.maxZoom) return false;
+  return true;
+}
+
+function paintMapLayers(originX, originY, zoom, width, height) {
+  const areasNode = document.querySelector("[data-map-areas]");
+  const namesNode = document.querySelector("[data-map-names]");
+  const file = state.data.areas;
+  if (!areasNode || !namesNode) return;
+  const showAreas = state.poiUi.showAreas !== false;
+  const showNames = state.poiUi.showNames !== false;
+  if (!file || !showAreas) areasNode.innerHTML = "";
+  else {
+    const shapes = [];
+    for (const area of file.areas || []) {
+      if (!labelVisible(area, zoom) || !Array.isArray(area.polygon)) continue;
+      const points = area.polygon.map(([x, y]) => {
+        const point = projectGame(x, y, originX, originY, zoom);
+        return `${point.sx.toFixed(1)},${point.sy.toFixed(1)}`;
+      }).join(" ");
+      shapes.push(`<polygon points="${points}"><title>${escapeHtml(area.name)}</title></polygon>`);
+    }
+    areasNode.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    areasNode.innerHTML = shapes.join("");
+  }
+  if (!file || !showNames) {
+    namesNode.innerHTML = "";
+    return;
+  }
+  const labels = [];
+  for (const name of file.names || []) {
+    if (!labelVisible(name, zoom)) continue;
+    const point = projectGame(name.x, name.y, originX, originY, zoom);
+    if (point.sx < -80 || point.sy < -40 || point.sx > width + 80 || point.sy > height + 40) continue;
+    const kind = name.kind === "region" || name.kind === "district" ? name.kind : "town";
+    labels.push(`<span class="map-name map-name-${kind}" style="left:${point.sx.toFixed(1)}px;top:${point.sy.toFixed(1)}px">${escapeHtml(name.name)}</span>`);
+  }
+  namesNode.innerHTML = labels.join("");
 }
 
 function clusterPois(placed) {
@@ -1194,7 +1254,7 @@ function armSuppressClick() {
 }
 
 function mapChrome(node) {
-  return node.closest(".poi-filters, .poi-card, .map-zoom, .all-map-credit, [data-poi-filters], [data-map-open], [data-map-close], [data-all-zoom], [data-map-zoom], [data-clear]");
+  return node.closest(".poi-filters, .poi-card, .map-zoom, .map-layers, .all-map-credit, [data-poi-filters], [data-map-open], [data-map-close], [data-all-zoom], [data-map-zoom], [data-clear]");
 }
 
 function touchOnStage(touch, selector) {
@@ -1414,6 +1474,8 @@ async function boot() {
       if (!response.ok) throw new Error(`Could not load ${name}`);
       data[name] = await response.json();
     }));
+    const areasResponse = await fetch("./data/areas.json");
+    if (areasResponse.ok) data.areas = await areasResponse.json();
     const loaded = loadProgress();
     state = {
       data,

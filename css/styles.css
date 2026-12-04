@@ -651,6 +651,79 @@ main[data-section="all"] {
 .all-map-tiles,
 .all-map-pins { position: absolute; inset: 0; touch-action: none; }
 
+.map-areas,
+.map-names {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.map-areas *,
+.map-names * { pointer-events: none; }
+
+.map-areas { z-index: 1; }
+.map-names { z-index: 2; }
+
+.map-areas polygon {
+  fill: rgba(255, 138, 61, 0.18);
+  stroke: rgba(255, 246, 239, 0.82);
+  stroke-width: 2;
+}
+
+.map-areas polygon:nth-child(3n + 2) { fill: rgba(255, 79, 154, 0.16); }
+.map-areas polygon:nth-child(3n + 3) { fill: rgba(142, 182, 255, 0.18); }
+
+.map-name {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  color: #fffaf6;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-shadow:
+    0 0 2px #120816,
+    0 1px 2px #120816,
+    1px 0 0 #120816,
+    -1px 0 0 #120816,
+    0 1px 0 #120816,
+    0 -1px 0 #120816;
+}
+
+.map-name-region { font-size: 1.2rem; }
+.map-name-town { font-size: 1rem; }
+.map-name-district { font-size: 0.9rem; }
+
+.map-layers {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  right: 8px;
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
+
+.map-layers button {
+  min-height: 44px;
+  min-width: 72px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.map-layers button[aria-pressed="true"] {
+  border-color: transparent;
+  background: linear-gradient(90deg, var(--pink), var(--amber));
+  color: var(--ink-amber);
+}
+
 .poi-marker { touch-action: none; }
 .map-layer, .map-pin, .map-photo { touch-action: none; }
 .poi-filters, .poi-card { touch-action: pan-y; }
@@ -1671,6 +1744,15 @@ textarea { min-height: 140px; resize: vertical; }
     --danger: #8d1230;
   }
   body { background: #fff4ee; color: var(--ink); }
+  .map-name {
+    color: #1a0610;
+    text-shadow:
+      0 0 2px #fff,
+      1px 0 0 #fff,
+      -1px 0 0 #fff,
+      0 1px 0 #fff,
+      0 -1px 0 #fff;
+  }
   .app { background: var(--bg); }
   .badge-sourced { background: #d8ffee; color: #043222; }
   .badge-generic, .badge-advice { background: #e4edff; color: #102048; }
@@ -1689,6 +1771,8 @@ textarea { min-height: 140px; resize: vertical; }
   :root { --ink: #000; --muted: #1a0a12; --faint: #1a0a12; --line: #000; --bg: #fff; --bg-2: #fff; }
   .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-launch, .poi-filters, .poi-card, .poi-close { border: 2px solid #000; color: #000; background: #fff; }
   .all-map-credit { color: #000; }
+  .map-name { color: #000; text-shadow: 0 0 2px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff; }
+  .map-areas polygon { fill: rgba(0, 0, 0, 0.12); stroke: #000; stroke-width: 3; }
 }
 
 @media (prefers-reduced-motion: reduce) {

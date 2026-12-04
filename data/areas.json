@@ -1,0 +1,1122 @@
+{
+  "version": 1,
+  "source": "https://jeanropke.github.io/GTAVIMap/data/gtavi/regions.json",
+  "credit": "Map and location data: GTAVIMap by jeanropke",
+  "namesPrecision": "published",
+  "areasPrecision": "approximate",
+  "areasNote": "GTAVIMap publishes these place names with game positions and the zoom levels they use. It does not publish county or district polygons. Each shaded area is an approximate shape around that name and the nearest published labels, not an official border.",
+  "names": [
+    {
+      "id": "f060edf5",
+      "name": "Leonida",
+      "x": -3773.896,
+      "y": 951.699,
+      "minZoom": 8,
+      "kind": "region",
+      "maxZoom": 9
+    },
+    {
+      "id": "1df6340d",
+      "name": "Leonida Keys",
+      "x": -2509.847,
+      "y": -5759.287,
+      "minZoom": 8,
+      "kind": "region"
+    },
+    {
+      "id": "9d36ae72",
+      "name": "Port Gellhorn",
+      "x": -6500.611,
+      "y": 3967.729,
+      "minZoom": 8,
+      "kind": "region"
+    },
+    {
+      "id": "2c0dfe83",
+      "name": "Vice City",
+      "x": -672.92,
+      "y": -391.152,
+      "minZoom": 8,
+      "kind": "region"
+    },
+    {
+      "id": "36f4173e",
+      "name": "Ambrosia",
+      "x": -2852.484,
+      "y": 3900.987,
+      "minZoom": 9,
+      "kind": "region"
+    },
+    {
+      "id": "f8664824",
+      "name": "Grassrivers",
+      "x": -3600.707,
+      "y": -4429.9,
+      "minZoom": 9,
+      "kind": "region"
+    },
+    {
+      "id": "ca5fa335",
+      "name": "Kelly County",
+      "x": -5765.696,
+      "y": 3189.087,
+      "minZoom": 9,
+      "kind": "region",
+      "maxZoom": 11
+    },
+    {
+      "id": "7afd4b35",
+      "name": "Leonard County",
+      "x": -963.841,
+      "y": 4086.434,
+      "minZoom": 9,
+      "kind": "region",
+      "maxZoom": 11
+    },
+    {
+      "id": "4fb5b74a",
+      "name": "Lummox County",
+      "x": -3936.535,
+      "y": 7443.363,
+      "minZoom": 9,
+      "kind": "region",
+      "maxZoom": 11
+    },
+    {
+      "id": "34c7479f",
+      "name": "Mariana County",
+      "x": -5261.955,
+      "y": -3872.975,
+      "minZoom": 9,
+      "kind": "region",
+      "maxZoom": 11
+    },
+    {
+      "id": "a190ad96",
+      "name": "Mount Kalaga National Park",
+      "x": -3572.175,
+      "y": 6615.17,
+      "minZoom": 9,
+      "kind": "region"
+    },
+    {
+      "id": "a9537b8b",
+      "name": "Vice Beach",
+      "x": 1353.606,
+      "y": 888.819,
+      "minZoom": 9,
+      "kind": "region"
+    },
+    {
+      "id": "3dfee6ff",
+      "name": "Vice-Dale County",
+      "x": -686.116,
+      "y": -446.055,
+      "minZoom": 9,
+      "kind": "region",
+      "maxZoom": 11
+    },
+    {
+      "id": "eb967610",
+      "name": "Abismo Key",
+      "x": -4296.477,
+      "y": -7458.129,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "15dd2170",
+      "name": "Belpoint",
+      "x": -8395.722,
+      "y": 180.867,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "cdca5611",
+      "name": "Belville",
+      "x": -1155.221,
+      "y": 3375.717,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "ceab92e1",
+      "name": "Bobcat Key",
+      "x": -6382.737,
+      "y": -1894.606,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "95228f71",
+      "name": "Bonanza",
+      "x": -4108.164,
+      "y": 8429.357,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "e4a8b377",
+      "name": "Buckskin Swamp",
+      "x": -3834.44,
+      "y": 1202.889,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "60e39d50",
+      "name": "Capri",
+      "x": -6951.756,
+      "y": 227.393,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "8c5600d7",
+      "name": "Corsair Key",
+      "x": -844.528,
+      "y": -3910.991,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "d2b5acb9",
+      "name": "Crude Islands",
+      "x": -8490.355,
+      "y": 2232.532,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "4cec5455",
+      "name": "Draper Island",
+      "x": -7771.955,
+      "y": 4753.877,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "c5d26d93",
+      "name": "East Lummox County",
+      "x": -1646.184,
+      "y": 7450.983,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "e791b84c",
+      "name": "Emerald Springs",
+      "x": -3936.226,
+      "y": 2612.135,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "f5bd818d",
+      "name": "Featherstone Islands",
+      "x": -5328.992,
+      "y": 8314.503,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "40200ed8",
+      "name": "Frampton Islands",
+      "x": -1542.419,
+      "y": 8323.469,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "611c48fe",
+      "name": "Frogswater",
+      "x": -4177.664,
+      "y": 4222.208,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "d49d99bd",
+      "name": "Gellhorn",
+      "x": -6240.368,
+      "y": 2345.542,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "315dea54",
+      "name": "Grayson",
+      "x": -5532.651,
+      "y": 6902.027,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "0d6a039d",
+      "name": "Gulf of Leonida",
+      "x": -10561.919,
+      "y": 5585.196,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "3449f4d2",
+      "name": "Hamlet",
+      "x": -2743.362,
+      "y": -3296.573,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "9a956a53",
+      "name": "Hyde Island",
+      "x": -2333.62,
+      "y": 9025.154,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "1648c4d5",
+      "name": "Key Lento",
+      "x": -2608.968,
+      "y": -6326.331,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "da77561d",
+      "name": "Lake Leonida",
+      "x": -1986.019,
+      "y": 4786.367,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "13583183",
+      "name": "Little Hardin Island",
+      "x": 450.268,
+      "y": 5920.64,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "6fb6913c",
+      "name": "Manifest Canyon",
+      "x": -5471.727,
+      "y": 5249.837,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "5d8b29ec",
+      "name": "Maroon Key",
+      "x": -4530.343,
+      "y": -6770.218,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "a060f298",
+      "name": "Mile Zero Air Station",
+      "x": -6954.083,
+      "y": -6655.744,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "3a23e5f9",
+      "name": "Millport",
+      "x": -1197.38,
+      "y": 6615.32,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "b656ba05",
+      "name": "Moreau",
+      "x": -3555.615,
+      "y": 7817.177,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "2508e837",
+      "name": "North Kelly County",
+      "x": -3664.886,
+      "y": 5340.048,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "d2c59fee",
+      "name": "North Leonard County",
+      "x": -2106.64,
+      "y": 5585.254,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "04dd6ba1",
+      "name": "North Mariana County",
+      "x": -4541.609,
+      "y": -1166.648,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "5c0a908d",
+      "name": "Permit Keys",
+      "x": -5807.828,
+      "y": -6280.759,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "c31cbf37",
+      "name": "Riquezas Keys",
+      "x": -8057.958,
+      "y": -5971.172,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "c2fb951b",
+      "name": "Saint Attaway Islands",
+      "x": -3188.664,
+      "y": 8642.041,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "9a6b339b",
+      "name": "Sandbars",
+      "x": -9012.819,
+      "y": 2933.373,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "2fa4c8df",
+      "name": "Shoeless Keys",
+      "x": -2846.444,
+      "y": -5216.15,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "ee888a3e",
+      "name": "South Kelly County",
+      "x": -5673.658,
+      "y": 726.068,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "911f639d",
+      "name": "South Leonard County",
+      "x": -1966.359,
+      "y": 2105.751,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "98d3a2e8",
+      "name": "South Vice-Dale County",
+      "x": -1960.637,
+      "y": -2907.207,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "88b770a7",
+      "name": "South West Lummox County",
+      "x": -5416.821,
+      "y": 6482.176,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "77e6ffe0",
+      "name": "Southwind",
+      "x": -6382.93,
+      "y": -6440.229,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "56479f41",
+      "name": "VCIA",
+      "x": -2569.06,
+      "y": -768.582,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "99240d99",
+      "name": "Waning Sands",
+      "x": -359.053,
+      "y": 4614.854,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "da21c37f",
+      "name": "Watson Bay",
+      "x": -4732.917,
+      "y": -3302.73,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "bb7b97e7",
+      "name": "West Vice-Dale County",
+      "x": -4074.558,
+      "y": 33.32,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "9ff78274",
+      "name": "Wild Hog Point",
+      "x": -7625.066,
+      "y": 3197.9,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "06c7bd9e",
+      "name": "Zephyr Islands",
+      "x": -6995.399,
+      "y": 6180.082,
+      "minZoom": 10,
+      "kind": "town"
+    },
+    {
+      "id": "63d03824",
+      "name": "Big Pine",
+      "x": -5200.754,
+      "y": -1826.886,
+      "minZoom": 11,
+      "kind": "district"
+    },
+    {
+      "id": "78ca6a16",
+      "name": "Bluegrass",
+      "x": -2456.97,
+      "y": -2045.3,
+      "minZoom": 11,
+      "kind": "district"
+    },
+    {
+      "id": "e9956664",
+      "name": "Lake Tallaloko",
+      "x": -1781.463,
+      "y": 7127.43,
+      "minZoom": 11,
+      "kind": "district"
+    },
+    {
+      "id": "ec508094",
+      "name": "Leonida Bay",
+      "x": -5632.927,
+      "y": -5145.45,
+      "minZoom": 11,
+      "kind": "district"
+    },
+    {
+      "id": "45f3c01a",
+      "name": "Pelican Valley",
+      "x": -3732.487,
+      "y": -4061.872,
+      "minZoom": 11,
+      "kind": "district"
+    },
+    {
+      "id": "441f82e4",
+      "name": "Rusty Town",
+      "x": -6873.546,
+      "y": 624.936,
+      "minZoom": 11,
+      "kind": "district"
+    },
+    {
+      "id": "b12a0a24",
+      "name": "Balsero",
+      "x": -2275.606,
+      "y": 944.198,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "ece4ee09",
+      "name": "Bayside",
+      "x": -95.863,
+      "y": 1399.403,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "3997008b",
+      "name": "Catalan Key",
+      "x": -235.216,
+      "y": -2117.763,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "9f251dd8",
+      "name": "Crosstown",
+      "x": -725.421,
+      "y": 1035.472,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "1f384860",
+      "name": "Dalton Island",
+      "x": 1849.06,
+      "y": -1365.871,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "7cf3687b",
+      "name": "Decor District",
+      "x": -149.462,
+      "y": 2199.375,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "66a2e17c",
+      "name": "Downtown",
+      "x": -514.583,
+      "y": -46.945,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "e313341f",
+      "name": "Gloriana Key",
+      "x": 756.389,
+      "y": -1646.881,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "3d0a6178",
+      "name": "Kalaga Reservoir",
+      "x": -2902.538,
+      "y": 6720.913,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "5d863fbe",
+      "name": "La Perle",
+      "x": -867.575,
+      "y": 1649.275,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "929d2ead",
+      "name": "Leaf Links",
+      "x": 567.219,
+      "y": 2505.402,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "9fed6cde",
+      "name": "Little Cuba",
+      "x": -1197.367,
+      "y": 93.692,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "18d248e0",
+      "name": "Manifest Reservoir",
+      "x": -4583.438,
+      "y": 5814.268,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "affb0292",
+      "name": "Ocean Beach",
+      "x": 1780.201,
+      "y": 312.913,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "c2fcf989",
+      "name": "Peacock Bay",
+      "x": -1105.097,
+      "y": -2145.782,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "6a0fc78f",
+      "name": "Port Vice City",
+      "x": 723.266,
+      "y": -525.203,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "f6637ad6",
+      "name": "Rialto Islands",
+      "x": 527.312,
+      "y": 1217.666,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "268e4438",
+      "name": "Rockridge",
+      "x": -1363.665,
+      "y": 904.248,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "97b6d840",
+      "name": "Salton",
+      "x": -1703.125,
+      "y": 17.764,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "317ca4dc",
+      "name": "Southside",
+      "x": -1831.18,
+      "y": -2146.585,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "11bc6333",
+      "name": "Starfish Island",
+      "x": 772.632,
+      "y": 511.683,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "817ef811",
+      "name": "Stockyard",
+      "x": -349.639,
+      "y": 1872.238,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "dd9856dc",
+      "name": "Tequesta",
+      "x": -832.255,
+      "y": -1140.633,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "a61a9b22",
+      "name": "Tequesta Retreat",
+      "x": -146.374,
+      "y": -1062.392,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "8cdbac58",
+      "name": "Washington Beach",
+      "x": 1462.992,
+      "y": 2189.693,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "234881b8",
+      "name": "Waxman Island",
+      "x": 497.592,
+      "y": 288.055,
+      "minZoom": 12,
+      "kind": "district"
+    },
+    {
+      "id": "35e6286e",
+      "name": "Abajo Village",
+      "x": -822.076,
+      "y": -247.371,
+      "minZoom": 13,
+      "kind": "district"
+    },
+    {
+      "id": "22d4a0e0",
+      "name": "Artist Village",
+      "x": -2924.415,
+      "y": -6381.753,
+      "minZoom": 13,
+      "kind": "district"
+    },
+    {
+      "id": "ee727905",
+      "name": "Elwood Lewis Village",
+      "x": -957.882,
+      "y": -1038.195,
+      "minZoom": 13,
+      "kind": "district"
+    },
+    {
+      "id": "7556bed5",
+      "name": "Peacock Estates",
+      "x": -1128.676,
+      "y": -2601.197,
+      "minZoom": 13,
+      "kind": "district"
+    }
+  ],
+  "areas": [
+    {
+      "id": "leonida-keys",
+      "name": "Leonida Keys",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -4771.1,
+          -6903.6
+        ],
+        [
+          -4499.9,
+          -7701.6
+        ],
+        [
+          -2542.4,
+          -6388.7
+        ],
+        [
+          -495.6,
+          -3586.9
+        ],
+        [
+          -2817.8,
+          -5100.9
+        ]
+      ]
+    },
+    {
+      "id": "port-gellhorn",
+      "name": "Port Gellhorn",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -7915.8,
+          4767.3
+        ],
+        [
+          -7745.4,
+          2962.4
+        ],
+        [
+          -6441.0,
+          3855.4
+        ],
+        [
+          -5247.5,
+          5342.6
+        ],
+        [
+          -7015.0,
+          6421.7
+        ]
+      ]
+    },
+    {
+      "id": "vice-city",
+      "name": "Vice City",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -2486.2,
+          1041.0
+        ],
+        [
+          -1822.1,
+          -33.6
+        ],
+        [
+          -627.1,
+          -508.0
+        ],
+        [
+          992.5,
+          -663.5
+        ],
+        [
+          -852.9,
+          1859.0
+        ]
+      ]
+    },
+    {
+      "id": "ambrosia",
+      "name": "Ambrosia",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -4363.5,
+          4348.7
+        ],
+        [
+          -4083.3,
+          2481.0
+        ],
+        [
+          -1798.4,
+          1893.7
+        ],
+        [
+          -1821.1,
+          5003.2
+        ]
+      ]
+    },
+    {
+      "id": "grassrivers",
+      "name": "Grassrivers",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -3848.2,
+          -4124.0
+        ],
+        [
+          -3695.3,
+          -4550.9
+        ],
+        [
+          -1792.8,
+          -2784.5
+        ],
+        [
+          -2700.9,
+          -3236.2
+        ]
+      ]
+    },
+    {
+      "id": "kelly-county",
+      "name": "Kelly County",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -6295.9,
+          2386.9
+        ],
+        [
+          -5638.6,
+          508.4
+        ],
+        [
+          -5745.3,
+          3365.5
+        ]
+      ]
+    },
+    {
+      "id": "leonard-county",
+      "name": "Leonard County",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -1258.9,
+          3195.9
+        ],
+        [
+          -335.4,
+          4633.4
+        ],
+        [
+          603.5,
+          6148.0
+        ],
+        [
+          -1036.9,
+          4020.3
+        ]
+      ]
+    },
+    {
+      "id": "lummox-county",
+      "name": "Lummox County",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -5773.0,
+          6756.8
+        ],
+        [
+          -5638.5,
+          6269.8
+        ],
+        [
+          -1144.2,
+          8405.7
+        ],
+        [
+          -2062.0,
+          9219.7
+        ],
+        [
+          -5536.7,
+          8395.3
+        ]
+      ]
+    },
+    {
+      "id": "mariana-county",
+      "name": "Mariana County",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -6519.0,
+          -1665.5
+        ],
+        [
+          -5852.1,
+          -6753.5
+        ],
+        [
+          -4605.2,
+          -3298.9
+        ],
+        [
+          -5148.0,
+          -1587.0
+        ]
+      ]
+    },
+    {
+      "id": "mount-kalaga-national-park",
+      "name": "Mount Kalaga National Park",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -4869.5,
+          5746.7
+        ],
+        [
+          -3804.1,
+          5196.5
+        ],
+        [
+          -1996.4,
+          5481.1
+        ],
+        [
+          -941.8,
+          6675.9
+        ],
+        [
+          -1462.4,
+          7645.3
+        ],
+        [
+          -3696.5,
+          6675.7
+        ]
+      ]
+    },
+    {
+      "id": "vice-beach",
+      "name": "Vice Beach",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -534.9,
+          1988.9
+        ],
+        [
+          447.9,
+          151.3
+        ],
+        [
+          2015.6,
+          -1767.3
+        ],
+        [
+          1935.7,
+          180.1
+        ],
+        [
+          1567.8,
+          2357.2
+        ],
+        [
+          528.6,
+          2723.4
+        ],
+        [
+          -302.7,
+          2368.4
+        ]
+      ]
+    },
+    {
+      "id": "vice-dale-county",
+      "name": "Vice-Dale County",
+      "precision": "approximate",
+      "minZoom": 8,
+      "maxZoom": 12,
+      "polygon": [
+        [
+          -2785.5,
+          -651.3
+        ],
+        [
+          -2655.4,
+          -2132.3
+        ],
+        [
+          -1114.6,
+          -2777.1
+        ],
+        [
+          1072.1,
+          -1670.1
+        ],
+        [
+          -601.2,
+          -277.2
+        ]
+      ]
+    }
+  ]
+}

@@ -3,10 +3,10 @@
  * Put a name back in this list to switch that section on again.
  * Names match the data-tab buttons in index.html: home, story, money, map, all, skills, cars, gear, online.
  */
-export const ENABLED_TABS = ["cars", "weapons", "steal", "skills", "all", "settings"];
+/** Tab bar order. The app still opens on Cars. */
+export const ENABLED_TABS = ["all", "cars", "weapons", "steal", "skills", "settings"];
 
-/** First name in ENABLED_TABS is the page the app opens on. */
-export const DEFAULT_TAB = ENABLED_TABS[0];
+export const DEFAULT_TAB = "cars";
 
 export function isTabEnabled(name) {
   return ENABLED_TABS.includes(name);

@@ -1177,7 +1177,7 @@ function renderPoiBranch(node, openGroups, force, hidden) {
 function renderAll(model) {
   const file = model.data.pois;
   const items = file && Array.isArray(file.items) ? file.items : [];
-  const ui = model.poiUi || { q: "", hidden: [], hideDone: false, favOnly: false, openGroups: [] };
+  const ui = model.poiUi || { q: "", hidden: [], hideDone: false, favOnly: false, openGroups: [], showNames: true, showAreas: true };
   const hidden = new Set(ui.hidden || []);
   const tree = groupPois(file && Array.isArray(file.categories) ? file.categories : [], items, ui.q || "");
   const openGroups = new Set(ui.openGroups || []);
@@ -1198,9 +1198,15 @@ function renderAll(model) {
     </div>
     <div class="all-map-stage" data-all-stage>
       <div class="all-map-tiles" data-all-tiles></div>
+      <svg class="map-areas" data-map-areas aria-hidden="true"></svg>
+      <div class="map-names" data-map-names></div>
       <div class="all-map-pins" data-all-pins></div>
       <p class="all-map-status" data-all-status role="status">Loading map…</p>
       <button type="button" class="map-close" data-map-close>Close</button>
+      <div class="map-layers" role="group" aria-label="Map layers">
+        <button type="button" data-map-layer="names" aria-pressed="${ui.showNames === false ? "false" : "true"}">Names</button>
+        <button type="button" data-map-layer="areas" aria-pressed="${ui.showAreas === false ? "false" : "true"}">Areas</button>
+      </div>
       <div class="map-zoom">
         <button type="button" data-all-zoom="out" aria-label="Zoom out">−</button>
         <button type="button" data-all-zoom="in" aria-label="Zoom in">+</button>

@@ -26,7 +26,7 @@ import {
   toggleId,
   visibleThroughChapter,
 } from "../js/progress.js";
-import { ENABLED_TABS, MAP_LISTS, WEAPONS_FOUND_KEY, filterStorageKey, isTabEnabled, readFilters, readIdList, writeFilters, writeIdList } from "../js/config.js";
+import { DEFAULT_TAB, ENABLED_TABS, MAP_LISTS, WEAPONS_FOUND_KEY, filterStorageKey, isTabEnabled, readFilters, readIdList, writeFilters, writeIdList } from "../js/config.js";
 import { filterPois, gameToLngLat, lngLatToTile, MAP_BOUNDS } from "../js/poi-map.js";
 import { groupPois } from "../js/poi-groups.js";
 import { clusterLocations, illustrationCredits, mapViewForCar, mapViewForPoints, parseRoute, payoutLine, renderCard, renderMain, skillTotals, stealTotals } from "../js/render.js";
@@ -638,7 +638,7 @@ test("dropdown choices are remembered and the map button stays in the dock", () 
   assert.equal(isTabEnabled("steal"), true);
   assert.equal(MAP_LISTS.weapons.primary, "category");
   assert.equal(MAP_LISTS.weapons.progressList, "weaponPins");
-  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills", "all", "settings"]);
+  assert.deepEqual(ENABLED_TABS, ["all", "cars", "weapons", "steal", "skills", "settings"]);
   assert.match(css, /body\.map-open \.map-stage/);
   assert.match(css, /\.tabs\[hidden\]/);
   assert.match(css, /main \{[^}]*var\(--dock\)/);
@@ -709,7 +709,7 @@ test("money, map, skills, gear, and online render the right rows", () => {
 });
 
 test("routes and the home dashboard stay inside the spoiler boundary", () => {
-  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills", "all", "settings"]);
+  assert.deepEqual(ENABLED_TABS, ["all", "cars", "weapons", "steal", "skills", "settings"]);
   assert.equal(isTabEnabled("cars"), true);
   assert.equal(isTabEnabled("weapons"), true);
   assert.equal(isTabEnabled("steal"), true);
@@ -717,6 +717,7 @@ test("routes and the home dashboard stay inside the spoiler boundary", () => {
   assert.equal(isTabEnabled("all"), true);
   assert.equal(isTabEnabled("story"), false);
   assert.equal(isTabEnabled("home"), false);
+  assert.equal(DEFAULT_TAB, "cars");
   assert.deepEqual(parseRoute(""), { section: "cars", sub: null });
   assert.deepEqual(parseRoute("#/story"), { section: "cars", sub: null });
   assert.deepEqual(parseRoute("#/cars"), { section: "cars", sub: null });
@@ -824,6 +825,17 @@ test("All tab uses GTAVIMap tiles and can filter places", () => {
   const page = renderMain(model(emptyProgress(NOW), { section: "all", poiUi: { q: "", hidden: [], hideDone: false, favOnly: false, openGroups: [] } }));
   assert.match(page, /Map and location data: GTAVIMap by jeanropke/);
   assert.match(page, /class="all-map-launch"[^>]*>Map</);
+  assert.match(page, /data-map-layer="names"[^>]*aria-pressed="true"/);
+  assert.match(page, /data-map-layer="areas"[^>]*aria-pressed="true"/);
+  const areas = JSON.parse(readFileSync(path.join(root, "data/areas.json"), "utf8"));
+  assert.equal(areas.credit, "Map and location data: GTAVIMap by jeanropke");
+  assert.equal(areas.namesPrecision, "published");
+  assert.equal(areas.areasPrecision, "approximate");
+  assert.ok(areas.names.some((item) => item.name === "Port Gellhorn" && item.kind === "region"));
+  assert.ok(areas.names.some((item) => item.name === "Key Lento"));
+  assert.ok(areas.names.some((item) => item.name === "Hamlet"));
+  assert.ok(areas.areas.some((item) => item.name === "Vice City" && item.precision === "approximate" && item.polygon.length >= 3));
+  assert.equal(new Set(areas.names.map((item) => item.id)).size, areas.names.length);
   assert.doesNotMatch(page, /data-all-stage[\s\S]*Full screen/);
   assert.match(page, /data-poi-group-toggle="collectibles"/);
   assert.match(page, /data-poi-group-toggle="activities"/);
@@ -893,6 +905,8 @@ test("the page, manifest, and service worker are static and relative", () => {
   assert.equal(/<script[^>]+src="\//.test(html), false);
   assert.match(html, /lang="en-GB"/);
   assert.match(html, /data-tab="settings"/);
+  assert.ok(html.indexOf('data-tab="all"') < html.indexOf('data-tab="cars"'));
+  assert.ok(html.indexOf('data-tab="skills"') < html.indexOf('data-tab="settings"'));
   assert.doesNotMatch(html, /id="settings-open"/);
   assert.doesNotMatch(html, /id="spoiler-toggle"/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
