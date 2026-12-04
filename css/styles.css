@@ -14,7 +14,7 @@
   --teal: #7dffc3;
   --teal-ink: #06281a;
   --danger: #ffb4c8;
-  --dock: 148px;
+  --dock: 88px;
   --font: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --display: "Arial Narrow", "Roboto Condensed", "Segoe UI", sans-serif;
   color-scheme: dark;
@@ -378,7 +378,7 @@ main {
   color: inherit;
 }
 
-.chapter-name { flex: 1; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+.chapter-name { flex: 1; min-width: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
 
 .chapter-toggle .count, .count {
   flex: none;
@@ -625,14 +625,24 @@ main[data-section="all"] {
 
 .all-map { position: relative; }
 
+.all-map-launch {
+  width: 100%;
+  min-height: 56px;
+  margin: 0 0 12px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(90deg, var(--pink), var(--amber));
+  color: var(--ink-amber);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
 .all-map-stage {
-  position: sticky;
-  top: var(--topbar, 76px);
-  z-index: 4;
-  height: 240px;
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid rgba(255, 79, 154, 0.45);
   background: #549cb4;
   touch-action: none;
   overscroll-behavior: none;
@@ -694,6 +704,7 @@ main[data-section="all"] {
 .poi-group { margin: 0 0 8px; }
 
 .poi-group .chapter-toggle { margin: 0; }
+.poi-subgroup { margin: 8px 0 0 10px; }
 
 .poi-group-body {
   padding: 8px 4px 4px;
@@ -732,6 +743,7 @@ main[data-section="all"] {
 }
 
 .poi-check input { width: 22px; height: 22px; flex: none; }
+.poi-check .count { margin: 0 0 0 auto; }
 .poi-swatch { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 1px solid #1a0610; }
 .poi-filter-group h3 { margin: 12px 0 4px; font-size: 0.95rem; text-transform: capitalize; }
 
@@ -805,6 +817,7 @@ body.map-open .all-map {
 body.map-open .poi-sheet { display: none; }
 
 body.map-open .all-map-stage {
+  display: block;
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -814,6 +827,15 @@ body.map-open .all-map-stage {
   border: 0;
   border-radius: 0;
 }
+
+.settings-page h2 {
+  margin: 18px 0 8px;
+  font-size: 1.15rem;
+}
+
+.settings-page h2:first-child { margin-top: 0; }
+
+.settings-page .tool-btn { width: 100%; }
 
 
 .badge-precision { margin-left: 6px; }
@@ -1328,7 +1350,7 @@ textarea { min-height: 140px; resize: vertical; }
 
 .tabs button {
   flex: 1 1 0;
-  min-width: 72px;
+  min-width: 0;
   min-height: 64px;
   padding: 6px 0 8px;
   border: 0;
@@ -1339,7 +1361,7 @@ textarea { min-height: 140px; resize: vertical; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -1660,12 +1682,12 @@ textarea { min-height: 140px; resize: vertical; }
 
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root { --ink: #fff; --muted: #fff; --faint: #fff; --line: #fff; }
-  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .poi-marker, .poi-filters, .poi-card, .poi-close { border-width: 2px; }
+  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-launch, .poi-marker, .poi-filters, .poi-card, .poi-close { border-width: 2px; }
 }
 
 @media (prefers-contrast: more) and (prefers-color-scheme: light) {
   :root { --ink: #000; --muted: #1a0a12; --faint: #1a0a12; --line: #000; --bg: #fff; --bg-2: #fff; }
-  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .poi-filters, .poi-card, .poi-close { border: 2px solid #000; color: #000; background: #fff; }
+  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-launch, .poi-filters, .poi-card, .poi-close { border: 2px solid #000; color: #000; background: #fff; }
   .all-map-credit { color: #000; }
 }
 

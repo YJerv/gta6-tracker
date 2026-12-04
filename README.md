@@ -6,18 +6,19 @@ Launch is recorded here as **19 November 2026**, single-player only. No online m
 
 ## Use it
 
-Open `index.html` over HTTP (not as a bare file, or the JSON will not load). The app opens on Cars. The bottom bar hides while only one section is switched on. Spoilers and Settings stay above it. Other sections, including Story, are still in the code and the data files. Add a name back to `ENABLED_TABS` in `js/config.js` (`home`, `story`, `money`, `map`, `skills`, `cars`, `gear`, `online`) to show that tab again.
+Open `index.html` over HTTP (not as a bare file, or the JSON will not load). The app opens on Cars. The bottom bar hides while only one section is switched on. Settings is its own tab. Other sections, including Story, are still in the code and the data files. Add a name back to `ENABLED_TABS` in `js/config.js` (`home`, `story`, `money`, `map`, `skills`, `cars`, `gear`, `online`) to show that tab again.
 
 - **Home** shows completion, a cash figure you type yourself, and the next unticked mission.
 - **Story** is chapters and missions, with steps, bonus or gold objectives, and missables inside each card.
 - **Money** lists earners and purchases by an editorial early / mid / late stage.
 - **Map** is a collectible checklist you can filter by area. Secrets are the other tab.
 - **Skills** is settings, driving, combat, and the other practice lists. Each card has a goal you can tick. Drills and goals are coaching built on the sourced mechanics.
-- **All** is a map of every GTAVIMap location. Map and location data: [GTAVIMap by jeanropke](https://jeanropke.github.io/GTAVIMap/). The day map tiles are loaded from that site. Filters, complete ticks, and favourites are this app's own controls.
+- **All** is a filter list for every GTAVIMap location. Map opens that map full screen. Map and location data: [GTAVIMap by jeanropke](https://jeanropke.github.io/GTAVIMap/). The day map tiles are loaded from that site. Filters, complete ticks, and favourites are this app's own controls.
+- **Settings** holds the spoiler switch, export, import, and reset.
 - **Gear** is vehicles and weapons by the same stages, including where to find them once that text is real.
 - **Online** is news plus a readiness checklist. It is not a description of a live mode.
 
-**Spoilers hidden** (the default) covers chapters after the furthest chapter with a ticked mission. Before the first tick, only chapter 1 is open. **Show this** opens one covered block. **Spoilers shown** opens everything. Ticks, cash, the spoiler switch, and one-off reveals are stored under `localStorage` key `gta6-tracker-progress-v1`.
+**Spoilers on** is the default, including for a save made before this switch. Turn them off in Settings to cover chapters after the furthest chapter with a ticked mission. Before the first tick, only chapter 1 stays open. **Show this** opens one covered block. Ticks, cash, the spoiler switch, and one-off reveals are stored under `localStorage` key `gta6-tracker-progress-v1`.
 
 Settings can download or copy that progress as JSON, import a file, or reset this device. Import accepts the export wrapper or a raw progress object.
 

@@ -73,7 +73,7 @@ export function emptyProgress(now = new Date().toISOString()) {
     skillGoals: [],
     cash: null,
     cashNote: "",
-    spoilersHidden: true,
+    spoilersHidden: false,
     revealedIds: [],
     storyOpen: { chapters: {}, missions: {} },
     updatedAt: now,
@@ -197,6 +197,26 @@ export function revealId(progress, id, now = new Date().toISOString()) {
 
 export function setSpoilersHidden(progress, hidden, now = new Date().toISOString()) {
   return { ...progress, spoilersHidden: Boolean(hidden), updatedAt: now };
+}
+
+/** Set once, so an existing save is switched to spoilers on without locking that choice. */
+export const SPOILERS_ON_KEY = "gta6-tracker-spoilers-on-v1";
+
+export function migrateSavedSpoilers(storage, progress, now = new Date().toISOString()) {
+  let seen = false;
+  try {
+    seen = storage.getItem(SPOILERS_ON_KEY) === "1";
+  } catch {
+    return progress.spoilersHidden ? setSpoilersHidden(progress, false, now) : progress;
+  }
+  if (seen) return progress;
+  const next = progress.spoilersHidden ? setSpoilersHidden(progress, false, now) : progress;
+  try {
+    storage.setItem(SPOILERS_ON_KEY, "1");
+  } catch {
+    /* Spoilers still start on for this visit. */
+  }
+  return next;
 }
 
 export function setCash(progress, input, now = new Date().toISOString()) {

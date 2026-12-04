@@ -1,5 +1,6 @@
 import { DEFAULT_TAB, MAP_LISTS, isTabEnabled, tabForHash } from "./config.js";
 import { GTAVI_CREDIT, GTAVI_URL, categoryColor } from "./poi-map.js";
+import { groupPois } from "./poi-groups.js";
 import { escapeHtml as e } from "./html.js";
 import {
   completionReport,
@@ -30,6 +31,7 @@ export const ROUTES = {
   },
   skills: { title: "Skills", subs: [] },
   all: { title: "All", subs: [] },
+  settings: { title: "Settings", subs: [] },
   cars: { title: "Cars", subs: [] },
   weapons: { title: "Weapons", subs: [] },
   steal: { title: "Steal", subs: [] },
@@ -1146,115 +1148,58 @@ function renderStealCard(item, found, spec) {
   </article>`;
 }
 
-function poiGroupLabel(group) {
-  const names = {
-    activities: "Activities",
-    collectible_cards: "Collectible cards",
-    easter_eggs: "Easter eggs",
-    exploration: "Exploration",
-    food_drink: "Food and drink",
-    illegal_operations: "Illegal operations",
-    locations: "Locations",
-    missions: "Missions",
-    points_of_interest: "Points of interest",
-    racing: "Racing",
-    random_encounters: "Random encounters",
-    robberies: "Robberies",
-    sports: "Sports",
-    stunts: "Stunts",
-    style: "Style",
-    vehicles: "Vehicles",
-    waink_locations: "Waink",
-    native_vehicle_bicycles: "Bicycles",
-    native_vehicle_boats: "Boats",
-    native_vehicle_bus: "Buses",
-    native_vehicle_cars_classic: "Classic cars",
-    native_vehicle_cars_compact: "Compacts",
-    native_vehicle_cars_convertible: "Convertibles",
-    native_vehicle_cars_coupe: "Coupes",
-    native_vehicle_cars_custom: "Custom cars",
-    native_vehicle_cars_electric: "Electric cars",
-    native_vehicle_cars_hyper: "Hyper cars",
-    native_vehicle_cars_luxury: "Luxury cars",
-    native_vehicle_cars_muscle: "Muscle cars",
-    native_vehicle_cars_off_road: "Off-road cars",
-    native_vehicle_cars_pickup: "Pickup trucks",
-    native_vehicle_cars_sedan: "Sedans",
-    native_vehicle_cars_sport: "Sports cars",
-    native_vehicle_cars_sport_classic: "Sport classics",
-    native_vehicle_cars_suv: "SUVs",
-    native_vehicle_cars_super: "Super cars",
-    native_vehicle_drones: "Drones",
-    native_vehicle_helicopters: "Helicopters",
-    native_vehicle_industrial: "Industrial vehicles",
-    native_vehicle_law: "Law enforcement",
-    native_vehicle_motorbikes: "Motorbikes",
-    native_vehicle_other: "Other vehicles",
-    native_vehicle_planes: "Planes",
-    native_vehicle_quadbikes: "Quad bikes",
-    native_vehicle_trailers: "Trailers",
-    native_vehicle_trucks: "Trucks",
-    native_vehicle_unique: "Unique vehicles",
-    native_vehicle_utility: "Utility vehicles",
-    native_vehicle_vans: "Vans",
-  };
-  return names[group] || String(group || "").replace(/^native_/, "").replaceAll("_", " ");
+function renderPoiBranch(node, openGroups, force, hidden) {
+  const open = force || openGroups.has(node.id);
+  const rows = node.children
+    ? node.children.map((child) => renderPoiBranch(child, openGroups, force, hidden)).join("")
+    : node.categories.map((category) => `<label class="poi-check">
+        <input type="checkbox" data-poi-cat="${e(category.key)}"${hidden.has(category.key) ? "" : " checked"}>
+        <i class="poi-swatch" style="background:${e(categoryColor(category.key))}"></i>
+        <span>${e(category.name)}</span>
+        <span class="count">${category.count}</span>
+      </label>`).join("");
+  return `<section class="poi-group${node.depth ? " poi-subgroup" : ""}">
+    <button type="button" class="chapter-toggle" data-poi-group-toggle="${e(node.id)}" aria-expanded="${open ? "true" : "false"}">
+      ${chevron(open)}
+      <span class="chapter-name">${e(node.label)}</span>
+      <span class="count">${node.count}</span>
+    </button>
+    <div class="poi-group-body" data-poi-group-body="${e(node.id)}"${open ? "" : " hidden"}>
+      <div class="poi-filter-actions">
+        <button type="button" data-poi-group="${e(node.id)}" data-poi-cats="all">Select all</button>
+        <button type="button" data-poi-group="${e(node.id)}" data-poi-cats="none">Select none</button>
+      </div>
+      ${rows}
+    </div>
+  </section>`;
 }
 
 function renderAll(model) {
   const file = model.data.pois;
   const items = file && Array.isArray(file.items) ? file.items : [];
-  const ui = model.poiUi || { q: "", hidden: [], hideDone: false, favOnly: false, open: false };
+  const ui = model.poiUi || { q: "", hidden: [], hideDone: false, favOnly: false, openGroups: [] };
   const hidden = new Set(ui.hidden || []);
-  const counts = new Map();
-  for (const item of items) counts.set(item.categoryKey, (counts.get(item.categoryKey) || 0) + 1);
-  const categories = (file && Array.isArray(file.categories) ? file.categories : [])
-    .filter((category) => counts.get(category.key))
-    .slice()
-    .sort((a, b) => a.name.localeCompare(b.name, "en-GB") || a.key.localeCompare(b.key));
-  const byGroup = new Map();
-  for (const category of categories) {
-    const bucket = byGroup.get(category.group) || [];
-    bucket.push(category);
-    byGroup.set(category.group, bucket);
-  }
+  const tree = groupPois(file && Array.isArray(file.categories) ? file.categories : [], items, ui.q || "");
   const openGroups = new Set(ui.openGroups || []);
-  const groups = [...byGroup.entries()]
-    .map(([group, rows]) => ({ group, rows, label: poiGroupLabel(group) }))
-    .sort((a, b) => a.label.localeCompare(b.label, "en-GB"));
-  const sections = groups.map((group) => {
-    const placeCount = group.rows.reduce((sum, category) => sum + (counts.get(category.key) || 0), 0);
-    const open = openGroups.has(group.group);
-    const rows = group.rows.map((category) => {
-      const on = !hidden.has(category.key);
-      return `<label class="poi-check">
-        <input type="checkbox" data-poi-cat="${e(category.key)}"${on ? " checked" : ""}>
-        <i class="poi-swatch" style="background:${e(categoryColor(category.key))}"></i>
-        <span>${e(category.name)}</span>
-        <span class="count">${counts.get(category.key)}</span>
-      </label>`;
-    }).join("");
-    return `<section class="poi-group">
-      <button type="button" class="chapter-toggle" data-poi-group-toggle="${e(group.group)}" aria-expanded="${open ? "true" : "false"}">
-        ${chevron(open)}
-        <span class="chapter-name">${e(group.label)}</span>
-        <span class="count">${placeCount}</span>
-      </button>
-      <div class="poi-group-body" data-poi-group-body="${e(group.group)}"${open ? "" : " hidden"}>
-        <div class="poi-filter-actions">
-          <button type="button" data-poi-group="${e(group.group)}" data-poi-cats="all">Select all</button>
-          <button type="button" data-poi-group="${e(group.group)}" data-poi-cats="none">Select none</button>
-        </div>
-        ${rows}
-      </div>
-    </section>`;
-  }).join("");
+  const sections = tree.groups.map((group) => renderPoiBranch(group, openGroups, tree.filtering, hidden)).join("");
+  const empty = tree.groups.length ? "" : `<p class="fine">No categories match that search.</p>`;
   return `<section class="all-map">
+    <div class="poi-sheet">
+      <button type="button" class="all-map-launch" data-map-open>Map</button>
+      <div class="poi-filter-actions">
+        <button type="button" data-poi-every="all">Show all</button>
+        <button type="button" data-poi-every="none">Hide all</button>
+      </div>
+      <label class="poi-search"><span>Search</span><input data-poi-search type="search" value="${e(ui.q || "")}" placeholder="Name or category" autocomplete="off"></label>
+      <label class="poi-check"><input type="checkbox" data-poi-flag="hideDone"${ui.hideDone ? " checked" : ""}><span>Hide completed</span></label>
+      <label class="poi-check"><input type="checkbox" data-poi-flag="favOnly"${ui.favOnly ? " checked" : ""}><span>Favourites only</span></label>
+      ${sections || empty}
+      <a class="all-map-credit" href="${e(GTAVI_URL)}" target="_blank" rel="noopener noreferrer">${e(file?.credit || GTAVI_CREDIT)}</a>
+    </div>
     <div class="all-map-stage" data-all-stage>
       <div class="all-map-tiles" data-all-tiles></div>
       <div class="all-map-pins" data-all-pins></div>
       <p class="all-map-status" data-all-status role="status">Loading map…</p>
-      <button type="button" class="map-open" data-map-open>Full screen</button>
       <button type="button" class="map-close" data-map-close>Close</button>
       <div class="map-zoom">
         <button type="button" data-all-zoom="out" aria-label="Zoom out">−</button>
@@ -1262,13 +1207,36 @@ function renderAll(model) {
       </div>
       <div class="poi-card" data-poi-card hidden></div>
     </div>
-    <div class="poi-sheet">
-      <label class="poi-search"><span>Search</span><input data-poi-search type="search" value="${e(ui.q || "")}" placeholder="Name or category" autocomplete="off"></label>
-      <label class="poi-check"><input type="checkbox" data-poi-flag="hideDone"${ui.hideDone ? " checked" : ""}><span>Hide completed</span></label>
-      <label class="poi-check"><input type="checkbox" data-poi-flag="favOnly"${ui.favOnly ? " checked" : ""}><span>Favourites only</span></label>
-      ${sections}
-      <a class="all-map-credit" href="${e(GTAVI_URL)}" target="_blank" rel="noopener noreferrer">${e(file?.credit || GTAVI_CREDIT)}</a>
+  </section>`;
+}
+
+function renderSettings(model) {
+  const on = !model.progress.spoilersHidden;
+  const warning = model.storageWarning ? `<p class="banner">${e(model.storageWarning)}</p>` : "";
+  return `${warning}<section class="settings-page">
+    <h2>Spoilers</h2>
+    <button id="spoiler-toggle" type="button" class="tool-btn" aria-pressed="${on ? "true" : "false"}">${on ? "Spoilers on" : "Spoilers off"}</button>
+    <p class="fine">Spoilers start on, so later chapters stay visible. Turn them off to cover chapters after the furthest one with a ticked mission. Before the first tick, only chapter 1 stays open. Show this opens one covered block.</p>
+    <h2>Export</h2>
+    <p class="fine">Progress stays in this browser. Export a file if you change device.</p>
+    <textarea id="export-text" readonly aria-label="Exported progress JSON"></textarea>
+    <div class="stack">
+      <button id="download-export" type="button" class="btn-primary">Download JSON</button>
+      <button id="copy-export" type="button" class="btn-ghost">Copy JSON</button>
     </div>
+    <h2>Import</h2>
+    <input id="import-file" type="file" accept="application/json,.json">
+    <textarea id="import-text" aria-label="Paste progress JSON" placeholder="Or paste JSON here"></textarea>
+    <div class="stack">
+      <button id="import-btn" type="button" class="btn-primary">Import progress</button>
+    </div>
+    <p id="import-message" class="fine" role="status">${e(model.settingsNote || "")}</p>
+    <h2>Reset</h2>
+    <button id="reset-btn" type="button" class="btn-danger">Reset progress on this device</button>
+    <p id="data-stamp" class="fine"></p>
+    <h2>About</h2>
+    <p class="fine">This app is free, non-commercial, and has no ads. Rockstar's fan content policy covers non-commercial use only.</p>
+    <p id="about-credits" class="fine"></p>
   </section>`;
 }
 
@@ -1283,6 +1251,7 @@ export function renderMain(model) {
     case "weapons": return renderMapList(model, MAP_LISTS.weapons);
     case "steal": return renderSteal(model);
     case "all": return renderAll(model);
+    case "settings": return renderSettings(model);
     case "online": return renderOnline(model);
     default: return renderHome(model);
   }

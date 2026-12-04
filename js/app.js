@@ -9,6 +9,7 @@ import {
   emptyProgress,
   exportBundle,
   importBundle,
+  migrateSavedSpoilers,
   normaliseProgress,
   revealId,
   setAllStoryOpen,
@@ -27,17 +28,26 @@ let state = null;
 let deferredPrompt = null;
 
 function loadProgress() {
+  const fresh = () => migrateSavedSpoilers(localStorage, emptyProgress());
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { progress: emptyProgress(), warning: null };
+    if (!raw) return { progress: fresh(), warning: null };
     const result = normaliseProgress(JSON.parse(raw));
     if (!result.ok) {
-      return { progress: emptyProgress(), warning: "Saved progress could not be read. Ticks start from empty." };
+      return { progress: fresh(), warning: "Saved progress could not be read. Ticks start from empty." };
     }
-    return { progress: result.progress, warning: null };
+    const migrated = migrateSavedSpoilers(localStorage, result.progress);
+    if (migrated.spoilersHidden !== result.progress.spoilersHidden) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      } catch {
+        /* The visit still starts with spoilers on. */
+      }
+    }
+    return { progress: migrated, warning: null };
   } catch {
     return {
-      progress: emptyProgress(),
+      progress: fresh(),
       warning: "This browser blocked saved progress. Export a backup once saving works.",
     };
   }
@@ -128,11 +138,11 @@ function syncChrome(route) {
     if (on) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
-  const hidden = state.progress.spoilersHidden;
-  for (const id of ["spoiler-toggle", "sheet-spoiler"]) {
-    const button = document.getElementById(id);
-    button.setAttribute("aria-pressed", hidden ? "true" : "false");
-    button.textContent = hidden ? "Spoilers hidden" : "Spoilers shown";
+  const spoilerButton = document.getElementById("spoiler-toggle");
+  if (spoilerButton) {
+    const on = !state.progress.spoilersHidden;
+    spoilerButton.setAttribute("aria-pressed", on ? "true" : "false");
+    spoilerButton.textContent = on ? "Spoilers on" : "Spoilers off";
   }
   if (state.lastSection !== route.section) {
     state.lastSection = route.section;
@@ -175,6 +185,8 @@ function render() {
   if (switched && MAP_LISTS[route.section]) {
     state.mapView = { ...(state.mapViews[route.section] || { x: 0, y: 0, scale: 1 }) };
     state.pendingScroll = state.scroll[route.section] || 0;
+  } else if (switched) {
+    state.pendingScroll = 0;
   }
   const spec = listSpec(route.section);
   const filters = spec ? state.filters[spec.id] : null;
@@ -194,6 +206,7 @@ function render() {
     poiUi: state.poiUi,
     poiId: state.poiId,
     carsUi: route.section === "cars" && filters ? { ...filters, selected: state.picked.cars } : null,
+    settingsNote: state.settingsNote || "",
   });
   if (spec && state.picked[spec.id]) {
     const pins = [...main.querySelectorAll("[data-pin]")];
@@ -214,7 +227,7 @@ function render() {
   if (route.sub) main.dataset.currentSub = route.sub;
   else delete main.dataset.currentSub;
   syncChrome(route);
-  if (state.sheetOpen) fillExport();
+  if (route.section === "settings") fillExport();
   const about = document.getElementById("about-credits");
   document.body.classList.toggle("map-open", Boolean(state.mapOpen));
   syncDockHeight();
@@ -229,7 +242,14 @@ function render() {
   if (state.restoreFocus) {
     const selector = state.restoreFocus;
     state.restoreFocus = null;
-    document.querySelector(selector)?.focus();
+    const focusNode = document.querySelector(selector);
+    if (focusNode) {
+      focusNode.focus();
+      if (focusNode instanceof HTMLInputElement && typeof focusNode.setSelectionRange === "function") {
+        const end = focusNode.value.length;
+        focusNode.setSelectionRange(end, end);
+      }
+    }
   }
 }
 
@@ -239,26 +259,6 @@ function commit(progress) {
   render();
 }
 
-function openSheet() {
-  state.sheetOpen = true;
-  state.resetArmed = false;
-  document.body.classList.add("sheet-open");
-  const sheet = document.getElementById("sheet");
-  sheet.hidden = false;
-  document.getElementById("reset-btn").textContent = "Reset progress on this device";
-  document.getElementById("import-message").textContent = "";
-  fillExport();
-  document.getElementById("close-sheet").focus();
-}
-
-function closeSheet() {
-  if (!state?.sheetOpen) return;
-  state.sheetOpen = false;
-  state.resetArmed = false;
-  document.body.classList.remove("sheet-open");
-  document.getElementById("sheet").hidden = true;
-  document.getElementById("settings-open").focus();
-}
 
 function splitTick(value) {
   const index = value.indexOf(":");
@@ -308,8 +308,8 @@ function importText() {
     return;
   }
   state.cashError = null;
+  state.settingsNote = "Progress imported.";
   commit(result.progress);
-  message.textContent = "Progress imported.";
 }
 
 function resetProgress() {
@@ -321,9 +321,8 @@ function resetProgress() {
   }
   state.resetArmed = false;
   state.cashError = null;
+  state.settingsNote = "Progress reset on this device.";
   commit(emptyProgress());
-  button.textContent = "Reset progress on this device";
-  document.getElementById("import-message").textContent = "Progress reset on this device.";
 }
 
 async function installApp() {
@@ -343,10 +342,6 @@ function onClick(event) {
   if (!(target instanceof Element) || !state) return;
   if (Date.now() < ignoreClicksUntil) return;
 
-  if (target.closest("[data-close-sheet], #close-sheet")) {
-    closeSheet();
-    return;
-  }
   const tab = target.closest("[data-tab]");
   if (tab) {
     location.hash = `#/${tab.dataset.tab}`;
@@ -386,6 +381,17 @@ function onClick(event) {
     else groups.delete(key);
     state.poiUi.openGroups = [...groups];
     writePoiFilters();
+    return;
+  }
+  const every = target.closest("[data-poi-every]");
+  if (every && state.data.pois) {
+    const keys = new Set();
+    for (const item of state.data.pois.items) keys.add(item.categoryKey);
+    const show = every.dataset.poiEvery === "all";
+    state.poiUi.hidden = show ? [] : [...keys];
+    for (const box of document.querySelectorAll("[data-poi-cat]")) box.checked = show;
+    writePoiFilters();
+    paintAllMap();
     return;
   }
   const poiCats = target.closest("[data-poi-cats]");
@@ -571,12 +577,9 @@ function onClick(event) {
     commit(setAllStoryOpen(state.progress, state.catalog, fold.dataset.storyFold === "expand"));
     return;
   }
-  if (target.closest("#spoiler-toggle, #sheet-spoiler")) {
+  if (target.closest("#spoiler-toggle")) {
+    state.settingsNote = "";
     commit(setSpoilersHidden(state.progress, !state.progress.spoilersHidden));
-    return;
-  }
-  if (target.closest("#settings-open")) {
-    openSheet();
     return;
   }
   if (target.closest("[data-install]")) {
@@ -606,7 +609,18 @@ function onFilter(event) {
   if (node instanceof HTMLInputElement && node.dataset.poiSearch != null) {
     state.poiUi.q = node.value;
     writePoiFilters();
-    paintAllMap();
+    state.pendingScroll = window.scrollY;
+    state.restoreFocus = "[data-poi-search]";
+    render();
+    return;
+  }
+  if (node instanceof HTMLInputElement && node.id === "import-file") {
+    const file = node.files && node.files[0];
+    if (!file) return;
+    file.text().then((text) => {
+      const box = document.getElementById("import-text");
+      if (box) box.value = text;
+    });
     return;
   }
   if (node instanceof HTMLInputElement && node.dataset.poiCat) {
@@ -957,6 +971,7 @@ function paintAllMap() {
   ensurePoiView();
   const width = stage.clientWidth;
   const height = stage.clientHeight;
+  if (width < 2 || height < 2) return;
   state.poiView = clampView(state.poiView, width, height);
   const view = state.poiView;
   const originX = width / 2 - view.tx * 256;
@@ -1378,12 +1393,6 @@ function bind() {
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     if (state?.mapOpen) setMapOpen(false);
-    else closeSheet();
-  });
-  document.getElementById("import-file").addEventListener("change", async (event) => {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-    document.getElementById("import-text").value = await file.text();
   });
 }
 
@@ -1434,7 +1443,7 @@ async function boot() {
       mapView: { x: 0, y: 0, scale: 1 },
       mapOpen: false,
       cashError: null,
-      sheetOpen: false,
+      settingsNote: "",
       resetArmed: false,
       lastSection: null,
     };

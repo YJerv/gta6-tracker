@@ -8,6 +8,8 @@ import {
   buildCatalog,
   completionReport,
   emptyProgress,
+  migrateSavedSpoilers,
+  SPOILERS_ON_KEY,
   exportBundle,
   formatCash,
   importBundle,
@@ -128,7 +130,8 @@ test("ticking a mission moves completion, the boundary, and the suggestion", () 
 });
 
 test("spoilers cover later chapters until revealed or switched off", () => {
-  const progress = emptyProgress(NOW);
+  assert.equal(emptyProgress(NOW).spoilersHidden, false);
+  const progress = setSpoilersHidden(emptyProgress(NOW), true, NOW);
   const through = visibleThroughChapter(catalog.chapters, progress.missions);
   const later = catalog.items.find((item) => item.id === "chapter-2-mission-1");
   const early = catalog.items.find((item) => item.id === "chapter-1-mission-1");
@@ -170,7 +173,7 @@ test("export and import round-trip, and rubbish is rejected", () => {
 });
 
 test("story chapters and missions fold, and the choice is kept", () => {
-  const fresh = emptyProgress(NOW);
+  const fresh = setSpoilersHidden(emptyProgress(NOW), true, NOW);
   assert.equal(isChapterExpanded(catalog, fresh, "chapter-1"), true);
   assert.equal(isChapterExpanded(catalog, fresh, "chapter-2"), false);
   assert.equal(isMissionExpanded(catalog, fresh, "chapter-1-mission-1"), true);
@@ -280,9 +283,9 @@ test("mission illustrations are credited and stay inside the open mission", () =
   delete bare.story.chapters[0].missions[0].imageAlt;
   assert.ok(validateAll(bare).some((error) => error.includes("imageAlt") || error.includes("set together")));
 
-  const page = readFileSync(path.join(root, "index.html"), "utf8");
-  assert.match(page, /free, non-commercial, and has no ads/);
-  assert.match(page, /fan content policy covers non-commercial use only/);
+  const settings = renderMain(model(emptyProgress(NOW), { section: "settings" }));
+  assert.match(settings, /free, non-commercial, and has no ads/);
+  assert.match(settings, /fan content policy covers non-commercial use only/);
 });
 
 test("sourced cars use the Leonida map and hide later chapters", () => {
@@ -309,7 +312,7 @@ test("sourced cars use the Leonida map and hide later chapters", () => {
     assert.ok(car.mapY >= 0 && car.mapY <= 100);
   }
 
-  const progress = emptyProgress(NOW);
+  const progress = setSpoilersHidden(emptyProgress(NOW), true, NOW);
   const page = renderMain(model(progress, { section: "cars" }));
   assert.match(page, /src="images\/cars\/leonida-map\.jpg"/);
   assert.match(page, /data-pin="car-dinka-enduro"/);
@@ -455,7 +458,7 @@ test("steal jobs keep many spots, payouts, and a light map", () => {
   const one = mapViewForCar({ mapX: 50, mapY: 50, precision: "exact" }, frame);
   assert.ok(fitted.scale < one.scale);
 
-  const progress = emptyProgress(NOW);
+  const progress = setSpoilersHidden(emptyProgress(NOW), true, NOW);
   const page = renderMain({ ...model(progress, { section: "steal" }), stealFound: [] });
   assert.match(page, /data-filter="category"/);
   assert.match(page, /data-filter="payout"/);
@@ -522,7 +525,7 @@ test("steal jobs keep many spots, payouts, and a light map", () => {
 test("weapons reuse the map list, skip empty pins, and filter by type", () => {
   assert.equal(data.weapons.weapons.length, 85);
   assert.equal(data.weapons.map.image, "images/cars/leonida-map.jpg");
-  const progress = emptyProgress(NOW);
+  const progress = setSpoilersHidden(emptyProgress(NOW), true, NOW);
   const page = renderMain(model(progress, { section: "weapons" }));
   assert.match(page, /data-filter="category"/);
   assert.match(page, /data-filter="precision"/);
@@ -574,7 +577,7 @@ test("weapons reuse the map list, skip empty pins, and filter by type", () => {
 });
 
 test("each cars dropdown filters the list and the pins", () => {
-  const progress = emptyProgress(NOW);
+  const progress = setSpoilersHidden(emptyProgress(NOW), true, NOW);
   const base = { area: "all", found: "all", chapter: "all", precision: "all", selected: null };
   const page = (ui) => renderMain({ ...model(progress, { section: "cars" }), carsUi: { ...base, ...ui } });
   const pins = (html) => [...html.matchAll(/data-pin="([^"]+)"/g)].map((match) => match[1]);
@@ -634,14 +637,14 @@ test("dropdown choices are remembered and the map button stays in the dock", () 
   assert.equal(isTabEnabled("steal"), true);
   assert.equal(MAP_LISTS.weapons.primary, "category");
   assert.equal(MAP_LISTS.weapons.progressList, "weaponPins");
-  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills", "all"]);
+  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills", "all", "settings"]);
   assert.match(css, /body\.map-open \.map-stage/);
   assert.match(css, /\.tabs\[hidden\]/);
   assert.match(css, /main \{[^}]*var\(--dock\)/);
 });
 
 test("rendered story hides later mission text and escapes markup", () => {
-  const progress = emptyProgress(NOW);
+  const progress = setSpoilersHidden(emptyProgress(NOW), true, NOW);
   const hidden = renderMain(model(progress, { section: "story" }));
   assert.match(hidden, />Prologue</);
   assert.match(hidden, /PowerPyx/);
@@ -673,7 +676,7 @@ test("rendered story hides later mission text and escapes markup", () => {
 });
 
 test("money, map, skills, gear, and online render the right rows", () => {
-  const progress = emptyProgress(NOW);
+  const progress = setSpoilersHidden(emptyProgress(NOW), true, NOW);
   const money = renderMain(model(progress, { section: "money", sub: "earners" }));
   assert.match(money, /Early-story earner 1/);
   assert.doesNotMatch(money, /Mid-story earner/);
@@ -705,7 +708,7 @@ test("money, map, skills, gear, and online render the right rows", () => {
 });
 
 test("routes and the home dashboard stay inside the spoiler boundary", () => {
-  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills", "all"]);
+  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills", "all", "settings"]);
   assert.equal(isTabEnabled("cars"), true);
   assert.equal(isTabEnabled("weapons"), true);
   assert.equal(isTabEnabled("steal"), true);
@@ -722,6 +725,8 @@ test("routes and the home dashboard stay inside the spoiler boundary", () => {
   assert.deepEqual(parseRoute("#/nope"), { section: "cars", sub: null });
   assert.deepEqual(parseRoute("#/skills"), { section: "skills", sub: null });
   assert.deepEqual(parseRoute("#/all"), { section: "all", sub: null });
+  assert.deepEqual(parseRoute("#/settings"), { section: "settings", sub: null });
+  assert.equal(isTabEnabled("settings"), true);
   assert.deepEqual(parseRoute("#/skills/drills"), { section: "skills", sub: null });
 
   const home = renderMain(model(emptyProgress(NOW), { section: "home" }));
@@ -756,7 +761,7 @@ test("skills list goals, settings, and drill spots", () => {
   assert.equal(data.skills.section, "skills");
   assert.equal(skillTotals(data.skills.items, []).total, 27);
   assert.equal(skillTotals(data.skills.items, ["skill-driving", "skill-driving#0"]).done, 1);
-  const progress = emptyProgress(NOW);
+  const progress = setSpoilersHidden(emptyProgress(NOW), true, NOW);
   const list = renderMain(model(progress, { section: "skills" }));
   assert.match(list, /coaching suggestions/);
   assert.match(list, /General advice/);
@@ -815,17 +820,45 @@ test("All tab uses GTAVIMap tiles and can filter places", () => {
   const tile = lngLatToTile(port.lng, port.lat, 8);
   assert.equal(Math.floor(tile.tx), 127);
   assert.equal(Math.floor(tile.ty), 127);
-  const page = renderMain(model(emptyProgress(NOW), { section: "all", poiUi: { q: "", hidden: [], hideDone: false, favOnly: false, open: true } }));
-  assert.match(page, /Waink[\s\S]*Map and location data: GTAVIMap by jeanropke/);
-  assert.match(page, />Full screen</);
-  assert.doesNotMatch(page, /class="map-open"[^>]*>Map</);
-  assert.match(page, /data-poi-group-toggle="native_vehicle_boats"/);
-  assert.match(page, /Boats/);
-  assert.match(page, /Collectible cards/);
+  const page = renderMain(model(emptyProgress(NOW), { section: "all", poiUi: { q: "", hidden: [], hideDone: false, favOnly: false, openGroups: [] } }));
+  assert.match(page, /Map and location data: GTAVIMap by jeanropke/);
+  assert.match(page, /class="all-map-launch"[^>]*>Map</);
+  assert.doesNotMatch(page, /data-all-stage[\s\S]*Full screen/);
+  assert.match(page, /data-poi-group-toggle="collectibles"/);
+  assert.match(page, /data-poi-group-toggle="activities"/);
+  assert.match(page, /data-poi-group-toggle="places"/);
+  assert.match(page, /data-poi-group-toggle="explore"/);
+  assert.match(page, /data-poi-group-toggle="vehicles"/);
+  assert.match(page, /data-poi-group-toggle="vehicles-boats"/);
+  assert.match(page, /data-poi-group-toggle="vehicles-cars-classic"/);
+  assert.match(page, />Show all</);
+  assert.match(page, />Hide all</);
   assert.match(page, /Hide completed/);
   assert.match(page, /Favourites only/);
-  assert.match(page, /Gun stores/);
   assert.doesNotMatch(page, /mapgenie/i);
+  const found = renderMain({
+    ...model(emptyProgress(NOW), { section: "all" }),
+    poiUi: { q: "Gun stores", hidden: [], hideDone: false, favOnly: false, openGroups: [] },
+  });
+  assert.match(found, /data-poi-group-toggle="places"[^>]*aria-expanded="true"/);
+  assert.match(found, /Gun stores/);
+  assert.doesNotMatch(found, /data-poi-cat="native_vehicle_model_32e37f93"/);
+  const settings = renderMain(model(emptyProgress(NOW), { section: "settings" }));
+  assert.match(settings, /Spoilers on/);
+  assert.match(settings, /id="spoiler-toggle"/);
+  assert.match(settings, /Download JSON/);
+  assert.doesNotMatch(settings, /Spoilers hidden/);
+  const storage = {
+    values: new Map(),
+    getItem(key) { return this.values.has(key) ? this.values.get(key) : null; },
+    setItem(key, value) { this.values.set(key, String(value)); },
+  };
+  const saved = setSpoilersHidden(emptyProgress(NOW), true, NOW);
+  const migrated = migrateSavedSpoilers(storage, saved, NOW);
+  assert.equal(migrated.spoilersHidden, false);
+  assert.equal(storage.getItem(SPOILERS_ON_KEY), "1");
+  const kept = migrateSavedSpoilers(storage, setSpoilersHidden(migrated, true, NOW), NOW);
+  assert.equal(kept.spoilersHidden, true);
   const sample = data.pois.items.find((item) => item.category === "Gun stores");
   const done = filterPois([sample], { hideDone: true }, [sample.id], []);
   assert.equal(done.length, 0);
@@ -845,7 +878,9 @@ test("the page, manifest, and service worker are static and relative", () => {
   assert.equal(/<link[^>]+href="\//.test(html), false);
   assert.equal(/<script[^>]+src="\//.test(html), false);
   assert.match(html, /lang="en-GB"/);
-  assert.match(html, /Spoilers hidden/);
+  assert.match(html, /data-tab="settings"/);
+  assert.doesNotMatch(html, /id="settings-open"/);
+  assert.doesNotMatch(html, /id="spoiler-toggle"/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.start_url, "./index.html");

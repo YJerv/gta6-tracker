@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#120816">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="Offline GTA VI walkthrough and progress tracker for Xbox Series X|S. Single-player. Spoilers stay hidden until you choose.">
+  <meta name="description" content="Offline GTA VI walkthrough and progress tracker for Xbox Series X|S. Single-player. Spoilers start on.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -34,10 +34,6 @@
       <p class="banner">Loading tracker…</p>
     </main>
     <div class="dock">
-      <div class="dock-tools">
-        <button id="spoiler-toggle" type="button" class="tool-btn" aria-pressed="true">Spoilers hidden</button>
-        <button id="settings-open" type="button" class="tool-btn">Settings</button>
-      </div>
       <nav class="tabs" aria-label="Sections">
         <button type="button" data-tab="home">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
@@ -75,6 +71,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="11" r="1.6" fill="currentColor"/></svg>
           <span>All</span>
         </button>
+        <button type="button" data-tab="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3.2v2.2M12 18.6V21M3.2 12h2.2M18.6 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Settings</span>
+        </button>
         <button type="button" data-tab="gear">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5 7 8h10l3 8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.5" cy="17" r="1.6" fill="currentColor"/><circle cx="16.5" cy="17" r="1.6" fill="currentColor"/></svg>
           <span>Gear</span>
@@ -87,36 +87,6 @@
     </div>
   </div>
 
-  <div id="sheet" class="sheet" hidden>
-    <button type="button" class="sheet-backdrop" data-close-sheet aria-label="Close settings"></button>
-    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-      <div class="sheet-handle" aria-hidden="true"></div>
-      <h2 id="sheet-title">Settings</h2>
-      <p class="fine">Progress stays in this browser. Export a file if you change device.</p>
-      <button id="sheet-spoiler" type="button" class="tool-btn" aria-pressed="true">Spoilers hidden</button>
-      <p class="fine">With spoilers hidden, chapters after the furthest one with a ticked mission stay covered. Before you tick anything, only chapter 1 is open. Show this opens one covered block.</p>
-      <h3>Export</h3>
-      <textarea id="export-text" readonly aria-label="Exported progress JSON"></textarea>
-      <div class="stack" style="margin-top: 8px">
-        <button id="download-export" type="button" class="btn-primary">Download JSON</button>
-        <button id="copy-export" type="button" class="btn-ghost">Copy JSON</button>
-      </div>
-      <h3>Import</h3>
-      <input id="import-file" type="file" accept="application/json,.json">
-      <textarea id="import-text" aria-label="Paste progress JSON" placeholder="Or paste JSON here"></textarea>
-      <div class="stack" style="margin-top: 8px">
-        <button id="import-btn" type="button" class="btn-primary">Import progress</button>
-      </div>
-      <p id="import-message" class="fine" role="status"></p>
-      <h3>Reset</h3>
-      <button id="reset-btn" type="button" class="btn-danger">Reset progress on this device</button>
-      <p id="data-stamp" class="fine"></p>
-      <h3>About</h3>
-      <p class="fine">This app is free, non-commercial, and has no ads. Rockstar's fan content policy covers non-commercial use only.</p>
-      <p id="about-credits" class="fine"></p>
-      <button id="close-sheet" type="button" class="btn-ghost">Close</button>
-    </div>
-  </div>
   <p id="live" class="sr-only" aria-live="polite"></p>
   <noscript><p class="banner">This tracker needs JavaScript. It still has no server, and progress stays on the device.</p></noscript>
   <script type="module" src="./js/app.js"></script>
