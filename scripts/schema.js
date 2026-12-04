@@ -21,6 +21,7 @@ export const DATA_FILES = [
   "weapons",
   "steal",
   "online",
+  "pois",
 ];
 
 /** Editorial stages used by money.json and gear.json. */
@@ -155,6 +156,7 @@ function envelopeKeys(section) {
     weapons: ["map", "weapons"],
     steal: ["map", "items"],
     online: ["news", "checklist"],
+    pois: ["source", "credit", "categories", "items"],
   };
   return common.concat(extra[section]);
 }
@@ -836,6 +838,61 @@ function checkSteal(data, errors, ids) {
   });
 }
 
+function checkPois(data, errors, ids) {
+  checkEnvelope(data, "pois", errors);
+  if (typeof data.source !== "string" || !/^https?:\/\/\S+$/.test(data.source)) {
+    push(errors, "pois.source", "must be an http or https URL");
+  }
+  if (data.credit !== "Map and location data: GTAVIMap by jeanropke") {
+    push(errors, "pois.credit", "must credit GTAVIMap by jeanropke");
+  }
+  if (!Array.isArray(data.categories) || data.categories.length < 1) {
+    push(errors, "pois.categories", "must be a non-empty array");
+  } else {
+    data.categories.forEach((category, index) => {
+      const path = `pois.categories[${index}]`;
+      if (!exactKeys(category, ["key", "name", "group", "description"], path, errors)) return;
+      if (typeof category.key !== "string" || !/^[a-z0-9_]+$/.test(category.key) || category.key.length > 80) {
+        push(errors, `${path}.key`, "must be a short category key");
+      }
+      if (typeof category.name !== "string" || category.name.length < 1 || category.name.length > 120) {
+        push(errors, `${path}.name`, "must be text up to 120 characters");
+      }
+      if (typeof category.group !== "string" || category.group.length < 1 || category.group.length > 80) {
+        push(errors, `${path}.group`, "must be text up to 80 characters");
+      }
+      if (typeof category.description !== "string" || category.description.length > 800) {
+        push(errors, `${path}.description`, "must be text up to 800 characters");
+      }
+    });
+  }
+  if (!Array.isArray(data.items) || data.items.length < 1) {
+    push(errors, "pois.items", "must be a non-empty array");
+    return;
+  }
+  data.items.forEach((item, index) => {
+    const path = `pois.items[${index}]`;
+    if (!exactKeys(item, ["id", "category", "categoryKey", "name", "description", "x", "y", "precision"], path, errors)) return;
+    checkId(item.id, `${path}.id`, errors, ids);
+    if (typeof item.category !== "string" || item.category.length < 1 || item.category.length > 120) {
+      push(errors, `${path}.category`, "must be text up to 120 characters");
+    }
+    if (typeof item.categoryKey !== "string" || !/^[a-z0-9_]+$/.test(item.categoryKey)) {
+      push(errors, `${path}.categoryKey`, "must be a category key");
+    }
+    if (typeof item.name !== "string" || item.name.length < 1 || item.name.length > 180) {
+      push(errors, `${path}.name`, "must be text up to 180 characters");
+    }
+    if (typeof item.description !== "string" || item.description.length > 800) {
+      push(errors, `${path}.description`, "must be text up to 800 characters");
+    }
+    if (typeof item.x !== "number" || !Number.isFinite(item.x) || typeof item.y !== "number" || !Number.isFinite(item.y)) {
+      push(errors, path, "x and y must be finite numbers");
+    }
+    if (item.precision !== "exact") push(errors, `${path}.precision`, "must be exact");
+  });
+}
+
 function checkChapterReferences(data, chapterOrders, errors) {
   const refs = [];
   for (const entry of data.money?.earners || []) refs.push(["money earner", entry.chapterOrder]);
@@ -887,6 +944,7 @@ export function validateAll(data) {
   checkMapSection(data.weapons, "weapons", errors, ids, { allowChapterZero: true, uncertain: true });
   checkSteal(data.steal, errors, ids);
   checkOnline(data.online, errors, ids);
+  checkPois(data.pois, errors, ids);
   checkChapterReferences(data, chapterOrders, errors);
   return errors;
 }

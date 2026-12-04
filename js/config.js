@@ -1,9 +1,9 @@
 /**
  * Tabs shown in the bottom bar.
  * Put a name back in this list to switch that section on again.
- * Names match the data-tab buttons in index.html: home, story, money, map, skills, cars, gear, online.
+ * Names match the data-tab buttons in index.html: home, story, money, map, all, skills, cars, gear, online.
  */
-export const ENABLED_TABS = ["cars", "weapons", "steal", "skills"];
+export const ENABLED_TABS = ["cars", "weapons", "steal", "skills", "all"];
 
 /** First name in ENABLED_TABS is the page the app opens on. */
 export const DEFAULT_TAB = ENABLED_TABS[0];
@@ -59,6 +59,9 @@ export const WEAPONS_FOUND_KEY = "gta6-tracker-weapons-found-v1";
 export const STEAL_FOUND_KEY = "gta6-tracker-steal-found-v1";
 export const SKILLS_FOUND_KEY = "gta6-tracker-skills-goals-v1";
 export const SKILLS_GROUPS_KEY = "gta6-tracker-skills-groups-v1";
+export const POI_DONE_KEY = "gta6-tracker-poi-done-v1";
+export const POI_FAV_KEY = "gta6-tracker-poi-fav-v1";
+export const POI_FILTER_KEY = "gta6-tracker-poi-filters-v1";
 
 export function filterStorageKey(id) {
   return `gta6-tracker-filters-${id}-v1`;

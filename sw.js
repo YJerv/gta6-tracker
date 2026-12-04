@@ -1,5 +1,5 @@
 /* Bump CACHE when shipped files change so old caches are dropped. */
-const CACHE = "gta6-tracker-v14";
+const CACHE = "gta6-tracker-v15";
 
 const RELATIVE_ASSETS = [
   "./index.html",
@@ -9,6 +9,7 @@ const RELATIVE_ASSETS = [
   "./js/config.js",
   "./js/progress.js",
   "./js/render.js",
+  "./js/poi-map.js",
   "./js/html.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
@@ -26,6 +27,7 @@ const RELATIVE_ASSETS = [
   "./data/weapons.json",
   "./data/steal.json",
   "./data/online.json",
+  "./data/pois.json",
   "./images/chapter-1-mission-1.jpg",
   "./images/chapter-1-mission-2.jpg",
   "./images/chapter-1-mission-3.jpg",

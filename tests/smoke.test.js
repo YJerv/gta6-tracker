@@ -25,6 +25,7 @@ import {
   visibleThroughChapter,
 } from "../js/progress.js";
 import { ENABLED_TABS, MAP_LISTS, WEAPONS_FOUND_KEY, filterStorageKey, isTabEnabled, readFilters, readIdList, writeFilters, writeIdList } from "../js/config.js";
+import { filterPois, gameToLngLat, lngLatToTile, MAP_BOUNDS } from "../js/poi-map.js";
 import { clusterLocations, illustrationCredits, mapViewForCar, mapViewForPoints, parseRoute, payoutLine, renderCard, renderMain, skillTotals, stealTotals } from "../js/render.js";
 import { validateAll } from "../scripts/schema.js";
 import { loadData } from "../scripts/validate.js";
@@ -633,7 +634,7 @@ test("dropdown choices are remembered and the map button stays in the dock", () 
   assert.equal(isTabEnabled("steal"), true);
   assert.equal(MAP_LISTS.weapons.primary, "category");
   assert.equal(MAP_LISTS.weapons.progressList, "weaponPins");
-  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills"]);
+  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills", "all"]);
   assert.match(css, /body\.map-open \.map-stage/);
   assert.match(css, /\.tabs\[hidden\]/);
   assert.match(css, /main \{[^}]*var\(--dock\)/);
@@ -704,11 +705,12 @@ test("money, map, skills, gear, and online render the right rows", () => {
 });
 
 test("routes and the home dashboard stay inside the spoiler boundary", () => {
-  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills"]);
+  assert.deepEqual(ENABLED_TABS, ["cars", "weapons", "steal", "skills", "all"]);
   assert.equal(isTabEnabled("cars"), true);
   assert.equal(isTabEnabled("weapons"), true);
   assert.equal(isTabEnabled("steal"), true);
   assert.equal(isTabEnabled("skills"), true);
+  assert.equal(isTabEnabled("all"), true);
   assert.equal(isTabEnabled("story"), false);
   assert.equal(isTabEnabled("home"), false);
   assert.deepEqual(parseRoute(""), { section: "cars", sub: null });
@@ -719,6 +721,7 @@ test("routes and the home dashboard stay inside the spoiler boundary", () => {
   assert.deepEqual(parseRoute("#/map/secrets"), { section: "cars", sub: null });
   assert.deepEqual(parseRoute("#/nope"), { section: "cars", sub: null });
   assert.deepEqual(parseRoute("#/skills"), { section: "skills", sub: null });
+  assert.deepEqual(parseRoute("#/all"), { section: "all", sub: null });
   assert.deepEqual(parseRoute("#/skills/drills"), { section: "skills", sub: null });
 
   const home = renderMain(model(emptyProgress(NOW), { section: "home" }));
@@ -801,6 +804,32 @@ test("skills list goals, settings, and drill spots", () => {
   const broken = structuredClone(data);
   broken.skills.items[0].drills[0].duration = "10 minutes";
   assert.ok(validateAll(broken).some((error) => error.includes("reps or duration")));
+});
+
+test("All tab uses GTAVIMap tiles and can filter places", () => {
+  assert.equal(data.pois.items.length > 1000, true);
+  assert.equal(data.pois.credit, "Map and location data: GTAVIMap by jeanropke");
+  const port = gameToLngLat(-6500.611, 3967.729);
+  assert.ok(port.lng > MAP_BOUNDS.minLng && port.lng < MAP_BOUNDS.maxLng);
+  assert.ok(port.lat > MAP_BOUNDS.minLat && port.lat < MAP_BOUNDS.maxLat);
+  const tile = lngLatToTile(port.lng, port.lat, 8);
+  assert.equal(Math.floor(tile.tx), 127);
+  assert.equal(Math.floor(tile.ty), 127);
+  const page = renderMain(model(emptyProgress(NOW), { section: "all", poiUi: { q: "", hidden: [], hideDone: false, favOnly: false, open: true } }));
+  assert.match(page, /Map and location data: GTAVIMap by jeanropke/);
+  assert.match(page, /data-poi-filters/);
+  assert.match(page, /Hide completed/);
+  assert.match(page, /Favourites only/);
+  assert.match(page, /Gun stores/);
+  assert.doesNotMatch(page, /mapgenie/i);
+  const sample = data.pois.items.find((item) => item.category === "Gun stores");
+  const done = filterPois([sample], { hideDone: true }, [sample.id], []);
+  assert.equal(done.length, 0);
+  const fav = filterPois([sample], { favOnly: true }, [], [sample.id]);
+  assert.equal(fav.length, 1);
+  const cars = renderMain(model(emptyProgress(NOW), { section: "cars" }));
+  assert.match(cars, /data-map-stage/);
+  assert.doesNotMatch(cars, /data-all-stage/);
 });
 
 test("the page, manifest, and service worker are static and relative", () => {

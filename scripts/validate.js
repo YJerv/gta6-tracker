@@ -45,6 +45,8 @@ if (invokedDirectly) {
     steal: data.steal.items.length,
     news: data.online.news.length,
     checklist: data.online.checklist.length,
+    pois: data.pois.items.length,
+    poiCategories: data.pois.categories.length,
   };
   console.log("Data OK");
   console.log(JSON.stringify(counts));

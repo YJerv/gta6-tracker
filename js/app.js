@@ -1,4 +1,6 @@
-import { MAP_LISTS, SKILLS_FOUND_KEY, SKILLS_GROUPS_KEY, STEAL_FOUND_KEY, WEAPONS_FOUND_KEY, isTabEnabled, readFilters, readIdList, writeFilters, writeIdList } from "./config.js";
+import { MAP_LISTS, POI_DONE_KEY, POI_FAV_KEY, POI_FILTER_KEY, SKILLS_FOUND_KEY, SKILLS_GROUPS_KEY, STEAL_FOUND_KEY, WEAPONS_FOUND_KEY, isTabEnabled, readFilters, readIdList, writeFilters, writeIdList } from "./config.js";
+import { escapeHtml } from "./html.js";
+import { categoryColor, clampView, filterPois, gameToLngLat, lngLatToTile, mapCenter, tileUrl, MAX_ZOOM, MIN_ZOOM, MAP_BOUNDS } from "./poi-map.js";
 import { illustrationCredits, mapViewForCar, mapViewForPoints, renderMain, parseRoute, ROUTES, skillTotals, stealTotals } from "./render.js";
 import {
   STORAGE_KEY,
@@ -17,7 +19,7 @@ import {
 } from "./progress.js";
 
 const DATA_FILES = [...new Set([
-  "meta", "story", "money", "collectibles", "secrets", "skills", "gear", "online",
+  "meta", "story", "money", "collectibles", "secrets", "skills", "gear", "online", "pois",
   ...Object.keys(MAP_LISTS).filter((name) => isTabEnabled(name)),
 ])];
 
@@ -79,9 +81,13 @@ function applyTabVisibility() {
 
 function syncDockHeight() {
   const dock = document.querySelector(".dock");
-  if (!dock) return;
-  const height = Math.ceil(dock.getBoundingClientRect().height);
-  document.documentElement.style.setProperty("--dock", `${height}px`);
+  const topbar = document.querySelector(".topbar");
+  if (dock) {
+    document.documentElement.style.setProperty("--dock", `${Math.ceil(dock.getBoundingClientRect().height)}px`);
+  }
+  if (topbar) {
+    document.documentElement.style.setProperty("--topbar", `${Math.ceil(topbar.getBoundingClientRect().height)}px`);
+  }
 }
 
 function openEnabledRoute() {
@@ -109,6 +115,9 @@ function syncChrome(route) {
     const count = skillTotals(state.data.skills.items, state.skillsFound);
     percent.textContent = `${count.done}/${count.total}`;
     if (unit) unit.textContent = "goals";
+  } else if (route.section === "all" && state.data.pois) {
+    percent.textContent = `${state.poiDone.length}/${state.data.pois.items.length}`;
+    if (unit) unit.textContent = "places";
   } else {
     percent.textContent = `${report.percent}%`;
     if (unit) unit.textContent = "done";
@@ -161,8 +170,8 @@ function render() {
   if (switched && MAP_LISTS[state.lastSection]) {
     state.scroll[state.lastSection] = window.scrollY;
     state.mapViews[state.lastSection] = { ...state.mapView };
-    state.mapOpen = false;
   }
+  if (switched) state.mapOpen = false;
   if (switched && MAP_LISTS[route.section]) {
     state.mapView = { ...(state.mapViews[route.section] || { x: 0, y: 0, scale: 1 }) };
     state.pendingScroll = state.scroll[route.section] || 0;
@@ -182,6 +191,8 @@ function render() {
     stealFound: state.stealFound,
     skillsFound: state.skillsFound,
     skillGroups: state.skillGroups,
+    poiUi: state.poiUi,
+    poiId: state.poiId,
     carsUi: route.section === "cars" && filters ? { ...filters, selected: state.picked.cars } : null,
   });
   if (spec && state.picked[spec.id]) {
@@ -208,6 +219,7 @@ function render() {
   document.body.classList.toggle("map-open", Boolean(state.mapOpen));
   syncDockHeight();
   if (about) about.textContent = illustrationCredits(state.data.story).join("\n\n");
+  paintAllMap();
   if (state.pendingScroll != null) {
     const top = state.pendingScroll;
     state.pendingScroll = null;
@@ -360,6 +372,40 @@ function onClick(event) {
     focusBoard(section, spot.dataset.item, spot.dataset.spot);
     return;
   }
+  const poiFilters = target.closest("[data-poi-filters]");
+  if (poiFilters) {
+    state.poiUi.open = poiFilters.getAttribute("aria-expanded") !== "true";
+    render();
+    return;
+  }
+  const poiCats = target.closest("[data-poi-cats]");
+  if (poiCats) {
+    state.poiUi.hidden = poiCats.dataset.poiCats === "none"
+      ? (state.data.pois?.categories || []).map((category) => category.key)
+      : [];
+    writePoiFilters();
+    render();
+    return;
+  }
+  const allZoom = target.closest("[data-all-zoom]");
+  if (allZoom) {
+    const stage = document.querySelector("[data-all-stage]");
+    const rect = stage?.getBoundingClientRect();
+    zoomAll(allZoom.dataset.allZoom === "in" ? 1 : -1, rect ? rect.left + rect.width / 2 : undefined, rect ? rect.top + rect.height / 2 : undefined);
+    return;
+  }
+  const poiJump = target.closest("[data-poi-zoom]");
+  if (poiJump) {
+    const [lng, lat] = poiJump.dataset.poiZoom.split(",").map(Number);
+    zoomAllTo(lng, lat, (state.poiView?.zoom || 9) + 2);
+    return;
+  }
+  const poi = target.closest("[data-poi]");
+  if (poi) {
+    state.poiId = state.poiId === poi.dataset.poi ? null : poi.dataset.poi;
+    paintAllMap();
+    return;
+  }
   if (target.closest("[data-map-open]")) {
     setMapOpen(true);
     return;
@@ -425,6 +471,17 @@ function onClick(event) {
       state.stealFound = has ? state.stealFound.filter((item) => item !== id) : state.stealFound.concat(id);
       writeIdList(localStorage, STEAL_FOUND_KEY, state.stealFound);
       render();
+      announce(has ? "Cleared." : "Ticked.");
+      return;
+    }
+    if (list === "poiDone" || list === "poiFav") {
+      const bucket = list === "poiDone" ? "poiDone" : "poiFav";
+      const key = list === "poiDone" ? POI_DONE_KEY : POI_FAV_KEY;
+      const has = state[bucket].includes(id);
+      state[bucket] = has ? state[bucket].filter((item) => item !== id) : state[bucket].concat(id);
+      writeIdList(localStorage, key, state[bucket]);
+      paintAllMap();
+      syncChrome(currentRoute());
       announce(has ? "Cleared." : "Ticked.");
       return;
     }
@@ -511,6 +568,27 @@ function onClick(event) {
 function onFilter(event) {
   const node = event.target;
   if (!(node instanceof Element) || !state) return;
+  if (node instanceof HTMLInputElement && node.dataset.poiSearch != null) {
+    state.poiUi.q = node.value;
+    writePoiFilters();
+    paintAllMap();
+    return;
+  }
+  if (node instanceof HTMLInputElement && node.dataset.poiCat) {
+    const hidden = new Set(state.poiUi.hidden);
+    if (node.checked) hidden.delete(node.dataset.poiCat);
+    else hidden.add(node.dataset.poiCat);
+    state.poiUi.hidden = [...hidden];
+    writePoiFilters();
+    paintAllMap();
+    return;
+  }
+  if (node instanceof HTMLInputElement && node.dataset.poiFlag) {
+    state.poiUi[node.dataset.poiFlag] = node.checked;
+    writePoiFilters();
+    paintAllMap();
+    return;
+  }
   const select = node instanceof HTMLSelectElement ? node : node.closest("select");
   const kind = select && select.dataset.filter;
   if (!kind) return;
@@ -680,7 +758,10 @@ function refitMap() {
 function setMapOpen(open) {
   state.mapOpen = open;
   document.body.classList.toggle("map-open", open);
-  requestAnimationFrame(() => refitMap());
+  requestAnimationFrame(() => {
+    refitMap();
+    paintAllMap();
+  });
 }
 
 function glideMap(from, to) {
@@ -737,6 +818,195 @@ function applyMapTransform(view, options) {
   }
 }
 
+function emptyPoiUi() {
+  return { q: "", hidden: [], hideDone: false, favOnly: false, open: false };
+}
+
+function readPoiUi(storage) {
+  try {
+    const raw = JSON.parse(storage.getItem(POI_FILTER_KEY) || "null");
+    if (!raw || typeof raw !== "object") return emptyPoiUi();
+    return {
+      q: typeof raw.q === "string" ? raw.q.slice(0, 80) : "",
+      hidden: Array.isArray(raw.hidden) ? raw.hidden.filter((key) => typeof key === "string" && key.length > 0 && key.length < 80) : [],
+      hideDone: Boolean(raw.hideDone),
+      favOnly: Boolean(raw.favOnly),
+      open: false,
+    };
+  } catch {
+    return emptyPoiUi();
+  }
+}
+
+function writePoiFilters() {
+  try {
+    const { q, hidden, hideDone, favOnly } = state.poiUi;
+    localStorage.setItem(POI_FILTER_KEY, JSON.stringify({ q, hidden, hideDone, favOnly }));
+  } catch {
+    /* The filter still applies for this visit. */
+  }
+}
+
+function ensurePoiView() {
+  if (!state.poiView) state.poiView = mapCenter(9);
+}
+
+function screenToLngLat(clientX, clientY, rect) {
+  const view = state.poiView;
+  const tx = view.tx + (clientX - rect.left - rect.width / 2) / 256;
+  const ty = view.ty + (clientY - rect.top - rect.height / 2) / 256;
+  const n = 2 ** view.zoom;
+  const lng = (tx / n) * 360 - 180;
+  const mercator = Math.PI * (1 - (2 * ty) / n);
+  const lat = Math.atan(Math.sinh(mercator)) * 180 / Math.PI;
+  return { lng, lat };
+}
+
+function zoomAllTo(lng, lat, zoom) {
+  const stage = document.querySelector("[data-all-stage]");
+  if (!stage || !Number.isFinite(lng) || !Number.isFinite(lat)) return;
+  const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+  const tile = lngLatToTile(lng, lat, nextZoom);
+  state.poiView = clampView({ zoom: nextZoom, tx: tile.tx, ty: tile.ty }, stage.clientWidth, stage.clientHeight);
+  paintAllMap();
+}
+
+function zoomAll(delta, clientX, clientY) {
+  const stage = document.querySelector("[data-all-stage]");
+  if (!stage) return;
+  ensurePoiView();
+  const rect = stage.getBoundingClientRect();
+  const before = screenToLngLat(clientX ?? rect.left + rect.width / 2, clientY ?? rect.top + rect.height / 2, rect);
+  const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, state.poiView.zoom + delta));
+  if (nextZoom === state.poiView.zoom) return;
+  const tile = lngLatToTile(before.lng, before.lat, nextZoom);
+  const dx = ((clientX ?? rect.left + rect.width / 2) - rect.left - rect.width / 2) / 256;
+  const dy = ((clientY ?? rect.top + rect.height / 2) - rect.top - rect.height / 2) / 256;
+  state.poiView = clampView({ zoom: nextZoom, tx: tile.tx - dx, ty: tile.ty - dy }, rect.width, rect.height);
+  paintAllMap();
+}
+
+function paintAllMap() {
+  const stage = document.querySelector("[data-all-stage]");
+  const tiles = document.querySelector("[data-all-tiles]");
+  const pins = document.querySelector("[data-all-pins]");
+  const card = document.querySelector("[data-poi-card]");
+  if (!stage || !tiles || !pins || !card || !state?.data.pois) return;
+  ensurePoiView();
+  const width = stage.clientWidth;
+  const height = stage.clientHeight;
+  state.poiView = clampView(state.poiView, width, height);
+  const view = state.poiView;
+  const originX = width / 2 - view.tx * 256;
+  const originY = height / 2 - view.ty * 256;
+  const nw = lngLatToTile(MAP_BOUNDS.minLng, MAP_BOUNDS.maxLat, view.zoom);
+  const se = lngLatToTile(MAP_BOUNDS.maxLng, MAP_BOUNDS.minLat, view.zoom);
+  const minX = Math.floor(Math.min(nw.tx, se.tx));
+  const maxX = Math.floor(Math.max(nw.tx, se.tx));
+  const minY = Math.floor(Math.min(nw.ty, se.ty));
+  const maxY = Math.floor(Math.max(nw.ty, se.ty));
+  const x0 = Math.max(minX, Math.floor((0 - originX) / 256));
+  const x1 = Math.min(maxX, Math.floor((width - originX) / 256));
+  const y0 = Math.max(minY, Math.floor((0 - originY) / 256));
+  const y1 = Math.min(maxY, Math.floor((height - originY) / 256));
+  const status = document.querySelector("[data-all-status]");
+  let tileHtml = "";
+  let tileCount = 0;
+  for (let x = x0; x <= x1; x += 1) {
+    for (let y = y0; y <= y1; y += 1) {
+      tileCount += 1;
+      const left = originX + x * 256;
+      const top = originY + y * 256;
+      tileHtml += `<img class="all-map-tile" alt="" src="${escapeHtml(tileUrl(view.zoom, x, y))}" style="left:${left}px;top:${top}px" data-all-tile>`;
+    }
+  }
+  tiles.innerHTML = tileHtml;
+  if (status) {
+    status.hidden = tileCount === 0;
+    if (tileCount) {
+      const images = [...tiles.querySelectorAll("img")];
+      const finish = () => {
+        if (images.some((image) => image.complete && image.naturalWidth > 0)) status.hidden = true;
+        else if (images.every((image) => image.complete)) {
+          status.hidden = false;
+          status.textContent = "Map tiles could not be loaded. The places are still shown.";
+        }
+      };
+      for (const image of images) image.addEventListener("load", finish);
+      for (const image of images) image.addEventListener("error", finish);
+      finish();
+    }
+  }
+  const shown = filterPois(state.data.pois.items, state.poiUi, state.poiDone, state.poiFav);
+  const placed = [];
+  for (const item of shown) {
+    const geo = gameToLngLat(item.x, item.y);
+    const tile = lngLatToTile(geo.lng, geo.lat, view.zoom);
+    const sx = originX + tile.tx * 256;
+    const sy = originY + tile.ty * 256;
+    if (sx < -24 || sy < -24 || sx > width + 24 || sy > height + 24) continue;
+    placed.push({ item, sx, sy, geo });
+  }
+  let pinHtml = "";
+  const draw = placed.length > 240 ? clusterPois(placed) : placed.map((entry) => ({ ...entry, count: 1 }));
+  for (const entry of draw) {
+    if (entry.count > 1) {
+      pinHtml += `<button type="button" class="poi-marker poi-cluster" data-poi-zoom="${entry.geo.lng},${entry.geo.lat}" style="left:${entry.sx}px;top:${entry.sy}px" aria-label="${entry.count} places"><span>${entry.count}</span></button>`;
+      continue;
+    }
+    const item = entry.item;
+    const done = state.poiDone.includes(item.id);
+    const fav = state.poiFav.includes(item.id);
+    const selected = state.poiId === item.id ? " is-selected" : "";
+    const letter = item.category.slice(0, 1).toUpperCase();
+    pinHtml += `<button type="button" class="poi-marker${done ? " is-done" : ""}${fav ? " is-fav" : ""}${selected}" data-poi="${escapeHtml(item.id)}" style="left:${entry.sx}px;top:${entry.sy}px;--poi:${escapeHtml(categoryColor(item.categoryKey))}" aria-label="${escapeHtml(item.name)}, ${escapeHtml(item.category)}"><span>${escapeHtml(letter)}</span></button>`;
+  }
+  pins.innerHTML = pinHtml;
+  const selected = state.poiId ? state.data.pois.items.find((item) => item.id === state.poiId) : null;
+  if (!selected) {
+    card.hidden = true;
+    card.innerHTML = "";
+    return;
+  }
+  const category = (state.data.pois.categories || []).find((entry) => entry.key === selected.categoryKey);
+  const description = selected.description || category?.description || "";
+  const done = state.poiDone.includes(selected.id);
+  const fav = state.poiFav.includes(selected.id);
+  card.hidden = false;
+  card.innerHTML = `<p class="kicker">${escapeHtml(selected.category)}</p>
+    <h3>${escapeHtml(selected.name)}</h3>
+    ${description ? `<p>${escapeHtml(description)}</p>` : ""}
+    <p class="source"><a href="${escapeHtml(state.data.pois.source)}" target="_blank" rel="noopener noreferrer">GTAVIMap by jeanropke</a></p>
+    <div class="poi-card-actions">
+      <button type="button" class="car-found" data-tick="poiDone:${escapeHtml(selected.id)}" aria-pressed="${done ? "true" : "false"}"><span class="tick-box"></span><span>${done ? "Complete" : "Mark complete"}</span></button>
+      <button type="button" class="car-found poi-fav-btn" data-tick="poiFav:${escapeHtml(selected.id)}" aria-pressed="${fav ? "true" : "false"}"><span class="tick-box"></span><span>${fav ? "Favourite" : "Add favourite"}</span></button>
+    </div>`;
+}
+
+function clusterPois(placed) {
+  const cell = 64;
+  const groups = new Map();
+  for (const entry of placed) {
+    const key = `${Math.floor(entry.sx / cell)}:${Math.floor(entry.sy / cell)}`;
+    const group = groups.get(key);
+    if (group) group.push(entry);
+    else groups.set(key, [entry]);
+  }
+  const draw = [];
+  for (const group of groups.values()) {
+    if (group.length === 1) {
+      draw.push({ ...group[0], count: 1 });
+      continue;
+    }
+    const sx = group.reduce((sum, entry) => sum + entry.sx, 0) / group.length;
+    const sy = group.reduce((sum, entry) => sum + entry.sy, 0) / group.length;
+    const lng = group.reduce((sum, entry) => sum + entry.geo.lng, 0) / group.length;
+    const lat = group.reduce((sum, entry) => sum + entry.geo.lat, 0) / group.length;
+    draw.push({ sx, sy, geo: { lng, lat }, count: group.length });
+  }
+  return draw;
+}
+
 function onMapPointerDown(event) {
   const stage = event.target.closest("[data-map-stage]");
   if (!stage || !state) return;
@@ -772,6 +1042,56 @@ function onMapPointerMove(event) {
   applyMapTransform();
 }
 
+const allPointers = new Map();
+let allPinch = null;
+
+function onAllPointerDown(event) {
+  const stage = event.target.closest("[data-all-stage]");
+  if (!stage || !state) return;
+  if (event.target.closest("button, a, input, label, .poi-filters, .poi-card")) return;
+  ensurePoiView();
+  stage.setPointerCapture(event.pointerId);
+  allPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (allPointers.size === 2) {
+    const [first, second] = [...allPointers.values()];
+    allPinch = {
+      distance: Math.hypot(first.x - second.x, first.y - second.y) || 1,
+      zoom: state.poiView.zoom,
+    };
+  }
+}
+
+function onAllPointerMove(event) {
+  if (!allPointers.has(event.pointerId) || !state?.poiView) return;
+  const previous = allPointers.get(event.pointerId);
+  const next = { x: event.clientX, y: event.clientY };
+  allPointers.set(event.pointerId, next);
+  if (allPointers.size >= 2 && allPinch) {
+    const [first, second] = [...allPointers.values()];
+    const distance = Math.hypot(first.x - second.x, first.y - second.y) || 1;
+    state.poiView.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, allPinch.zoom + Math.log2(distance / allPinch.distance)));
+  } else if (allPointers.size === 1) {
+    state.poiView.tx -= (next.x - previous.x) / 256;
+    state.poiView.ty -= (next.y - previous.y) / 256;
+  }
+  const stage = document.querySelector("[data-all-stage]");
+  if (stage) state.poiView = clampView(state.poiView, stage.clientWidth, stage.clientHeight);
+  paintAllMap();
+}
+
+function onAllPointerEnd(event) {
+  if (!allPointers.has(event.pointerId)) return;
+  allPointers.delete(event.pointerId);
+  if (allPointers.size < 2) allPinch = null;
+}
+
+function onAllWheel(event) {
+  if (!event.target.closest?.("[data-all-stage]")) return;
+  if (event.target.closest(".poi-filters, .poi-card")) return;
+  event.preventDefault();
+  zoomAll(event.deltaY > 0 ? -1 : 1, event.clientX, event.clientY);
+}
+
 function onMapPointerEnd(event) {
   if (!mapPointers.has(event.pointerId)) return;
   mapPointers.delete(event.pointerId);
@@ -784,6 +1104,11 @@ function bind() {
   document.addEventListener("pointermove", onMapPointerMove);
   document.addEventListener("pointerup", onMapPointerEnd);
   document.addEventListener("pointercancel", onMapPointerEnd);
+  document.addEventListener("pointerdown", onAllPointerDown);
+  document.addEventListener("pointermove", onAllPointerMove);
+  document.addEventListener("pointerup", onAllPointerEnd);
+  document.addEventListener("pointercancel", onAllPointerEnd);
+  document.addEventListener("wheel", onAllWheel, { passive: false });
   window.addEventListener("hashchange", () => {
     if (state) render();
   });
@@ -796,7 +1121,10 @@ function bind() {
   document.body.addEventListener("change", onFilter);
   document.body.addEventListener("input", onFilter);
   document.body.addEventListener("submit", onSubmit);
-  window.addEventListener("resize", () => syncDockHeight());
+  window.addEventListener("resize", () => {
+    syncDockHeight();
+    paintAllMap();
+  });
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape") return;
     if (state?.mapOpen) setMapOpen(false);
@@ -839,6 +1167,11 @@ async function boot() {
       stealFound: readIdList(localStorage, STEAL_FOUND_KEY),
       skillsFound: readIdList(localStorage, SKILLS_FOUND_KEY),
       skillGroups: readIdList(localStorage, SKILLS_GROUPS_KEY),
+      poiDone: readIdList(localStorage, POI_DONE_KEY),
+      poiFav: readIdList(localStorage, POI_FAV_KEY),
+      poiUi: readPoiUi(localStorage),
+      poiId: null,
+      poiView: null,
       picked: { cars: null, weapons: null, steal: null, skills: null },
       spot: { steal: null, skills: null },
       scroll: { cars: 0, weapons: 0, steal: 0, skills: 0 },

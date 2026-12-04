@@ -1,4 +1,5 @@
 import { DEFAULT_TAB, MAP_LISTS, isTabEnabled, tabForHash } from "./config.js";
+import { GTAVI_CREDIT, GTAVI_URL, categoryColor } from "./poi-map.js";
 import { escapeHtml as e } from "./html.js";
 import {
   completionReport,
@@ -28,6 +29,7 @@ export const ROUTES = {
     ],
   },
   skills: { title: "Skills", subs: [] },
+  all: { title: "All", subs: [] },
   cars: { title: "Cars", subs: [] },
   weapons: { title: "Weapons", subs: [] },
   steal: { title: "Steal", subs: [] },
@@ -1142,6 +1144,67 @@ function renderStealCard(item, found, spec) {
   </article>`;
 }
 
+function renderAll(model) {
+  const file = model.data.pois;
+  const items = file && Array.isArray(file.items) ? file.items : [];
+  const ui = model.poiUi || { q: "", hidden: [], hideDone: false, favOnly: false, open: false };
+  const hidden = new Set(ui.hidden || []);
+  const counts = new Map();
+  for (const item of items) counts.set(item.categoryKey, (counts.get(item.categoryKey) || 0) + 1);
+  const categories = (file && Array.isArray(file.categories) ? file.categories : [])
+    .filter((category) => counts.get(category.key))
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name, "en-GB") || a.key.localeCompare(b.key));
+  const groups = [];
+  for (const category of categories) {
+    const last = groups.at(-1);
+    if (!last || last.group !== category.group) groups.push({ group: category.group, rows: [category] });
+    else last.rows.push(category);
+  }
+  const checks = groups.map((group) => {
+    const rows = group.rows.map((category) => {
+      const on = !hidden.has(category.key);
+      return `<label class="poi-check">
+        <input type="checkbox" data-poi-cat="${e(category.key)}"${on ? " checked" : ""}>
+        <i class="poi-swatch" style="background:${e(categoryColor(category.key))}"></i>
+        <span>${e(category.name)}</span>
+        <span class="count">${counts.get(category.key)}</span>
+      </label>`;
+    }).join("");
+    const label = group.group.replace(/^native_/, "").replaceAll("_", " ");
+    return `<section class="poi-filter-group"><h3>${e(label)}</h3>${rows}</section>`;
+  }).join("");
+  const filtersOpen = Boolean(ui.open);
+  return `<section class="all-map">
+    <div class="all-map-stage" data-all-stage>
+      <div class="all-map-tiles" data-all-tiles></div>
+      <div class="all-map-pins" data-all-pins></div>
+      <p class="all-map-status" data-all-status role="status">Loading map…</p>
+      <div class="all-map-tools">
+        <button type="button" class="map-open" data-map-open>Map</button>
+        <button type="button" class="map-close" data-map-close>Close</button>
+        <button type="button" class="poi-filter-btn" data-poi-filters aria-expanded="${filtersOpen ? "true" : "false"}" aria-controls="poi-filters">Filters</button>
+      </div>
+      <div id="poi-filters" class="poi-filters"${filtersOpen ? "" : " hidden"}>
+        <label class="poi-search"><span>Search</span><input data-poi-search type="search" value="${e(ui.q || "")}" placeholder="Name or category" autocomplete="off"></label>
+        <div class="poi-filter-actions">
+          <button type="button" data-poi-cats="all">Select all</button>
+          <button type="button" data-poi-cats="none">Select none</button>
+        </div>
+        <label class="poi-check"><input type="checkbox" data-poi-flag="hideDone"${ui.hideDone ? " checked" : ""}><span>Hide completed</span></label>
+        <label class="poi-check"><input type="checkbox" data-poi-flag="favOnly"${ui.favOnly ? " checked" : ""}><span>Favourites only</span></label>
+        ${checks}
+      </div>
+      <div class="poi-card" data-poi-card hidden></div>
+      <a class="all-map-credit" href="${e(GTAVI_URL)}" target="_blank" rel="noopener noreferrer">${e(file?.credit || GTAVI_CREDIT)}</a>
+      <div class="map-zoom">
+        <button type="button" data-all-zoom="out" aria-label="Zoom out">−</button>
+        <button type="button" data-all-zoom="in" aria-label="Zoom in">+</button>
+      </div>
+    </div>
+  </section>`;
+}
+
 export function renderMain(model) {
   switch (model.route.section) {
     case "story": return renderStory(model);
@@ -1152,6 +1215,7 @@ export function renderMain(model) {
     case "cars": return renderMapList(model, MAP_LISTS.cars);
     case "weapons": return renderMapList(model, MAP_LISTS.weapons);
     case "steal": return renderSteal(model);
+    case "all": return renderAll(model);
     case "online": return renderOnline(model);
     default: return renderHome(model);
   }
