@@ -817,7 +817,9 @@ test("All tab uses GTAVIMap tiles and can filter places", () => {
   assert.equal(Math.floor(tile.ty), 127);
   const page = renderMain(model(emptyProgress(NOW), { section: "all", poiUi: { q: "", hidden: [], hideDone: false, favOnly: false, open: true } }));
   assert.match(page, /Map and location data: GTAVIMap by jeanropke/);
-  assert.match(page, /data-poi-filters/);
+  assert.match(page, /data-poi-group-toggle="native_vehicle_boats"/);
+  assert.match(page, /Boats/);
+  assert.match(page, /Collectible cards/);
   assert.match(page, /Hide completed/);
   assert.match(page, /Favourites only/);
   assert.match(page, /Gun stores/);

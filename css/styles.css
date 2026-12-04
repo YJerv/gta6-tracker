@@ -464,6 +464,7 @@ main {
   border: 1px solid rgba(255, 79, 154, 0.35);
   background: #100818;
   touch-action: none;
+  overscroll-behavior: none;
 }
 
 .map-layer {
@@ -619,35 +620,30 @@ body.map-open .map-close {
 }
 
 main[data-section="all"] {
-  padding: 0;
-  overflow: hidden;
+  padding: 12px 16px calc(var(--dock) + 36px);
 }
 
-.all-map {
-  position: fixed;
-  z-index: 5;
-  top: var(--topbar, 76px);
-  bottom: var(--dock);
-  left: 0;
-  right: 0;
-  width: min(480px, 100%);
-  margin: 0 auto;
-  padding: 8px 12px;
-  box-sizing: border-box;
-}
+.all-map { position: relative; }
 
 .all-map-stage {
-  position: relative;
-  height: 100%;
+  position: sticky;
+  top: var(--topbar, 76px);
+  z-index: 4;
+  height: 240px;
   overflow: hidden;
   border-radius: 18px;
   border: 1px solid rgba(255, 79, 154, 0.45);
   background: #549cb4;
   touch-action: none;
+  overscroll-behavior: none;
 }
 
 .all-map-tiles,
-.all-map-pins { position: absolute; inset: 0; }
+.all-map-pins { position: absolute; inset: 0; touch-action: none; }
+
+.poi-marker { touch-action: none; }
+.map-layer, .map-pin, .map-photo { touch-action: none; }
+.poi-filters, .poi-card { touch-action: pan-y; }
 
 .all-map-tile {
   position: absolute;
@@ -692,36 +688,17 @@ main[data-section="all"] {
 .poi-marker.is-selected { outline: 3px solid #fff; outline-offset: 1px; }
 .poi-cluster { border-radius: 14px; width: auto; min-width: 44px; padding: 0 8px; margin: -22px 0 0 0; transform: translateX(-50%); }
 
-.poi-filter-btn {
-  position: absolute;
-  top: calc(8px + env(safe-area-inset-top));
-  right: 8px;
-  z-index: 6;
-  min-height: 48px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--bg-2);
-  color: var(--ink);
-  font-weight: 800;
+.poi-sheet { margin-top: 12px; }
+
+.poi-group { margin: 0 0 8px; }
+
+.poi-group .chapter-toggle { margin: 0; }
+
+.poi-group-body {
+  padding: 8px 4px 4px;
 }
 
-.poi-filters {
-  position: absolute;
-  top: 64px;
-  right: 8px;
-  left: 8px;
-  bottom: 60px;
-  z-index: 7;
-  overflow: auto;
-  padding: 12px;
-  border-radius: 16px;
-  background: var(--bg);
-  color: var(--ink);
-  border: 2px solid var(--amber);
-}
-
-.poi-filters[hidden] { display: none; }
+.poi-group-body[hidden] { display: none; }
 
 .poi-search { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
 .poi-search input {
@@ -772,6 +749,30 @@ main[data-section="all"] {
   border: 2px solid var(--amber);
 }
 
+.poi-card-head { display: flex; align-items: flex-start; gap: 8px; }
+.poi-card-head > div { flex: 1; min-width: 0; }
+
+.poi-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.car-card { position: relative; }
+.car-card .poi-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+}
+
 .poi-card[hidden] { display: none; }
 .poi-card h3 { margin: 0 0 6px; font-size: 1.15rem; }
 .poi-card p { margin: 0 0 8px; }
@@ -799,17 +800,21 @@ main[data-section="all"] {
 }
 
 body.map-open .all-map {
-  padding: 0;
-  top: 0;
-  bottom: 0;
-  width: 100%;
+  position: fixed;
+  inset: 0;
   z-index: 40;
+  width: 100%;
+  padding: 0;
 }
 
+body.map-open .poi-sheet { display: none; }
+
 body.map-open .all-map-stage {
+  position: absolute;
+  top: 0;
+  height: 100dvh;
   border: 0;
   border-radius: 0;
-  height: 100dvh;
 }
 
 body.map-open .all-map-credit {
@@ -1660,12 +1665,12 @@ textarea { min-height: 140px; resize: vertical; }
 
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root { --ink: #fff; --muted: #fff; --faint: #fff; --line: #fff; }
-  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-credit, .poi-marker, .poi-filters, .poi-card { border-width: 2px; }
+  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-credit, .poi-marker, .poi-filters, .poi-card, .poi-close { border-width: 2px; }
 }
 
 @media (prefers-contrast: more) and (prefers-color-scheme: light) {
   :root { --ink: #000; --muted: #1a0a12; --faint: #1a0a12; --line: #000; --bg: #fff; --bg-2: #fff; }
-  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-credit, .poi-filters, .poi-card { border: 2px solid #000; color: #000; }
+  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-credit, .poi-filters, .poi-card, .poi-close { border: 2px solid #000; color: #000; background: #fff; }
 }
 
 @media (prefers-reduced-motion: reduce) {

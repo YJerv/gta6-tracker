@@ -842,6 +842,7 @@ function renderCarCard(entry, number, model, spec) {
   const noPin = car.mapX == null || car.mapY == null;
   const probable = car.verified === false || car.precision === "area";
   return `<article class="card car-card">
+    <button type="button" class="poi-close" data-clear aria-label="Close">×</button>
     ${carFigure(car)}
     <p class="kicker">${e(name)} ${number} · ${e(chapter)}</p>
     <h3>${e(car.title)}</h3>
@@ -1126,6 +1127,7 @@ function renderStealCard(item, found, spec) {
     ? `<button type="button" class="car-found" data-tick="steal:${e(item.id)}" aria-pressed="${found.has(item.id) ? "true" : "false"}" aria-label="${found.has(item.id) ? "Clear" : "Done"} ${e(item.title)}"><span class="tick-box"></span><span>${found.has(item.id) ? "Done" : "Mark done"}</span></button>`
     : `<p class="spot-count-line">${count.done} of ${count.total} spots done</p>`;
   return `<article class="card car-card">
+    <button type="button" class="poi-close" data-clear aria-label="Close">×</button>
     ${carFigure(item)}
     <p class="kicker">${item.chapterOrder === 0 ? "Open world" : `Chapter ${item.chapterOrder}`} · ${e(item.category)}</p>
     <h3>${e(item.title)}</h3>
@@ -1144,6 +1146,61 @@ function renderStealCard(item, found, spec) {
   </article>`;
 }
 
+function poiGroupLabel(group) {
+  const names = {
+    activities: "Activities",
+    collectible_cards: "Collectible cards",
+    easter_eggs: "Easter eggs",
+    exploration: "Exploration",
+    food_drink: "Food and drink",
+    illegal_operations: "Illegal operations",
+    locations: "Locations",
+    missions: "Missions",
+    points_of_interest: "Points of interest",
+    racing: "Racing",
+    random_encounters: "Random encounters",
+    robberies: "Robberies",
+    sports: "Sports",
+    stunts: "Stunts",
+    style: "Style",
+    vehicles: "Vehicles",
+    waink_locations: "Waink",
+    native_vehicle_bicycles: "Bicycles",
+    native_vehicle_boats: "Boats",
+    native_vehicle_bus: "Buses",
+    native_vehicle_cars_classic: "Classic cars",
+    native_vehicle_cars_compact: "Compacts",
+    native_vehicle_cars_convertible: "Convertibles",
+    native_vehicle_cars_coupe: "Coupes",
+    native_vehicle_cars_custom: "Custom cars",
+    native_vehicle_cars_electric: "Electric cars",
+    native_vehicle_cars_hyper: "Hyper cars",
+    native_vehicle_cars_luxury: "Luxury cars",
+    native_vehicle_cars_muscle: "Muscle cars",
+    native_vehicle_cars_off_road: "Off-road cars",
+    native_vehicle_cars_pickup: "Pickup trucks",
+    native_vehicle_cars_sedan: "Sedans",
+    native_vehicle_cars_sport: "Sports cars",
+    native_vehicle_cars_sport_classic: "Sport classics",
+    native_vehicle_cars_suv: "SUVs",
+    native_vehicle_cars_super: "Super cars",
+    native_vehicle_drones: "Drones",
+    native_vehicle_helicopters: "Helicopters",
+    native_vehicle_industrial: "Industrial vehicles",
+    native_vehicle_law: "Law enforcement",
+    native_vehicle_motorbikes: "Motorbikes",
+    native_vehicle_other: "Other vehicles",
+    native_vehicle_planes: "Planes",
+    native_vehicle_quadbikes: "Quad bikes",
+    native_vehicle_trailers: "Trailers",
+    native_vehicle_trucks: "Trucks",
+    native_vehicle_unique: "Unique vehicles",
+    native_vehicle_utility: "Utility vehicles",
+    native_vehicle_vans: "Vans",
+  };
+  return names[group] || String(group || "").replace(/^native_/, "").replaceAll("_", " ");
+}
+
 function renderAll(model) {
   const file = model.data.pois;
   const items = file && Array.isArray(file.items) ? file.items : [];
@@ -1155,13 +1212,19 @@ function renderAll(model) {
     .filter((category) => counts.get(category.key))
     .slice()
     .sort((a, b) => a.name.localeCompare(b.name, "en-GB") || a.key.localeCompare(b.key));
-  const groups = [];
+  const byGroup = new Map();
   for (const category of categories) {
-    const last = groups.at(-1);
-    if (!last || last.group !== category.group) groups.push({ group: category.group, rows: [category] });
-    else last.rows.push(category);
+    const bucket = byGroup.get(category.group) || [];
+    bucket.push(category);
+    byGroup.set(category.group, bucket);
   }
-  const checks = groups.map((group) => {
+  const openGroups = new Set(ui.openGroups || []);
+  const groups = [...byGroup.entries()]
+    .map(([group, rows]) => ({ group, rows, label: poiGroupLabel(group) }))
+    .sort((a, b) => a.label.localeCompare(b.label, "en-GB"));
+  const sections = groups.map((group) => {
+    const placeCount = group.rows.reduce((sum, category) => sum + (counts.get(category.key) || 0), 0);
+    const open = openGroups.has(group.group);
     const rows = group.rows.map((category) => {
       const on = !hidden.has(category.key);
       return `<label class="poi-check">
@@ -1171,36 +1234,40 @@ function renderAll(model) {
         <span class="count">${counts.get(category.key)}</span>
       </label>`;
     }).join("");
-    const label = group.group.replace(/^native_/, "").replaceAll("_", " ");
-    return `<section class="poi-filter-group"><h3>${e(label)}</h3>${rows}</section>`;
+    return `<section class="poi-group">
+      <button type="button" class="chapter-toggle" data-poi-group-toggle="${e(group.group)}" aria-expanded="${open ? "true" : "false"}">
+        ${chevron(open)}
+        <span class="chapter-name">${e(group.label)}</span>
+        <span class="count">${placeCount}</span>
+      </button>
+      <div class="poi-group-body" data-poi-group-body="${e(group.group)}"${open ? "" : " hidden"}>
+        <div class="poi-filter-actions">
+          <button type="button" data-poi-group="${e(group.group)}" data-poi-cats="all">Select all</button>
+          <button type="button" data-poi-group="${e(group.group)}" data-poi-cats="none">Select none</button>
+        </div>
+        ${rows}
+      </div>
+    </section>`;
   }).join("");
-  const filtersOpen = Boolean(ui.open);
   return `<section class="all-map">
     <div class="all-map-stage" data-all-stage>
       <div class="all-map-tiles" data-all-tiles></div>
       <div class="all-map-pins" data-all-pins></div>
       <p class="all-map-status" data-all-status role="status">Loading map…</p>
-      <div class="all-map-tools">
-        <button type="button" class="map-open" data-map-open>Map</button>
-        <button type="button" class="map-close" data-map-close>Close</button>
-        <button type="button" class="poi-filter-btn" data-poi-filters aria-expanded="${filtersOpen ? "true" : "false"}" aria-controls="poi-filters">Filters</button>
-      </div>
-      <div id="poi-filters" class="poi-filters"${filtersOpen ? "" : " hidden"}>
-        <label class="poi-search"><span>Search</span><input data-poi-search type="search" value="${e(ui.q || "")}" placeholder="Name or category" autocomplete="off"></label>
-        <div class="poi-filter-actions">
-          <button type="button" data-poi-cats="all">Select all</button>
-          <button type="button" data-poi-cats="none">Select none</button>
-        </div>
-        <label class="poi-check"><input type="checkbox" data-poi-flag="hideDone"${ui.hideDone ? " checked" : ""}><span>Hide completed</span></label>
-        <label class="poi-check"><input type="checkbox" data-poi-flag="favOnly"${ui.favOnly ? " checked" : ""}><span>Favourites only</span></label>
-        ${checks}
-      </div>
-      <div class="poi-card" data-poi-card hidden></div>
+      <button type="button" class="map-open" data-map-open>Map</button>
+      <button type="button" class="map-close" data-map-close>Close</button>
       <a class="all-map-credit" href="${e(GTAVI_URL)}" target="_blank" rel="noopener noreferrer">${e(file?.credit || GTAVI_CREDIT)}</a>
       <div class="map-zoom">
         <button type="button" data-all-zoom="out" aria-label="Zoom out">−</button>
         <button type="button" data-all-zoom="in" aria-label="Zoom in">+</button>
       </div>
+      <div class="poi-card" data-poi-card hidden></div>
+    </div>
+    <div class="poi-sheet">
+      <label class="poi-search"><span>Search</span><input data-poi-search type="search" value="${e(ui.q || "")}" placeholder="Name or category" autocomplete="off"></label>
+      <label class="poi-check"><input type="checkbox" data-poi-flag="hideDone"${ui.hideDone ? " checked" : ""}><span>Hide completed</span></label>
+      <label class="poi-check"><input type="checkbox" data-poi-flag="favOnly"${ui.favOnly ? " checked" : ""}><span>Favourites only</span></label>
+      ${sections}
     </div>
   </section>`;
 }
