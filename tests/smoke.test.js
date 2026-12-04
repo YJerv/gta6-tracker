@@ -816,7 +816,9 @@ test("All tab uses GTAVIMap tiles and can filter places", () => {
   assert.equal(Math.floor(tile.tx), 127);
   assert.equal(Math.floor(tile.ty), 127);
   const page = renderMain(model(emptyProgress(NOW), { section: "all", poiUi: { q: "", hidden: [], hideDone: false, favOnly: false, open: true } }));
-  assert.match(page, /Map and location data: GTAVIMap by jeanropke/);
+  assert.match(page, /Waink[\s\S]*Map and location data: GTAVIMap by jeanropke/);
+  assert.match(page, />Full screen</);
+  assert.doesNotMatch(page, /class="map-open"[^>]*>Map</);
   assert.match(page, /data-poi-group-toggle="native_vehicle_boats"/);
   assert.match(page, /Boats/);
   assert.match(page, /Collectible cards/);
@@ -831,6 +833,7 @@ test("All tab uses GTAVIMap tiles and can filter places", () => {
   assert.equal(fav.length, 1);
   const cars = renderMain(model(emptyProgress(NOW), { section: "cars" }));
   assert.match(cars, /data-map-stage/);
+  assert.match(cars, />Full screen</);
   assert.doesNotMatch(cars, /data-all-stage/);
 });
 

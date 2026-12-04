@@ -572,7 +572,7 @@ function renderSkills(model) {
       <div class="map-layer" data-map-layer data-map-ratio="${ratioValue}" style="aspect-ratio:${ratio}">${picture}</div>
       ${pinHtml}
       ${showAll}
-      <button type="button" class="map-open" data-map-open>Map</button>
+      <button type="button" class="map-open" data-map-open>Full screen</button>
       <button type="button" class="map-close" data-map-close>Close</button>
       <div class="map-zoom">
         <button type="button" data-map-zoom="out" aria-label="Zoom out">−</button>
@@ -957,7 +957,7 @@ function renderMapList(model, spec) {
       </div>
       ${pinHtml}
       ${showAll}
-      <button type="button" class="map-open" data-map-open>Map</button>
+      <button type="button" class="map-open" data-map-open>Full screen</button>
       <button type="button" class="map-close" data-map-close>Close</button>
       <div class="map-zoom">
         <button type="button" data-map-zoom="out" aria-label="Zoom out">−</button>
@@ -1095,7 +1095,7 @@ function renderSteal(model) {
       <div class="map-layer" data-map-layer data-map-ratio="${ratioValue}" style="aspect-ratio:${ratio}">${picture}</div>
       ${pinHtml}
       ${showAll}
-      <button type="button" class="map-open" data-map-open>Map</button>
+      <button type="button" class="map-open" data-map-open>Full screen</button>
       <button type="button" class="map-close" data-map-close>Close</button>
       <div class="map-zoom">
         <button type="button" data-map-zoom="out" aria-label="Zoom out">−</button>
@@ -1254,9 +1254,8 @@ function renderAll(model) {
       <div class="all-map-tiles" data-all-tiles></div>
       <div class="all-map-pins" data-all-pins></div>
       <p class="all-map-status" data-all-status role="status">Loading map…</p>
-      <button type="button" class="map-open" data-map-open>Map</button>
+      <button type="button" class="map-open" data-map-open>Full screen</button>
       <button type="button" class="map-close" data-map-close>Close</button>
-      <a class="all-map-credit" href="${e(GTAVI_URL)}" target="_blank" rel="noopener noreferrer">${e(file?.credit || GTAVI_CREDIT)}</a>
       <div class="map-zoom">
         <button type="button" data-all-zoom="out" aria-label="Zoom out">−</button>
         <button type="button" data-all-zoom="in" aria-label="Zoom in">+</button>
@@ -1268,6 +1267,7 @@ function renderAll(model) {
       <label class="poi-check"><input type="checkbox" data-poi-flag="hideDone"${ui.hideDone ? " checked" : ""}><span>Hide completed</span></label>
       <label class="poi-check"><input type="checkbox" data-poi-flag="favOnly"${ui.favOnly ? " checked" : ""}><span>Favourites only</span></label>
       ${sections}
+      <a class="all-map-credit" href="${e(GTAVI_URL)}" target="_blank" rel="noopener noreferrer">${e(file?.credit || GTAVI_CREDIT)}</a>
     </div>
   </section>`;
 }
