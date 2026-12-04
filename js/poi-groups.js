@@ -152,15 +152,18 @@ function byName(a, b) {
   return a.name.localeCompare(b.name, "en-GB") || a.key.localeCompare(b.key);
 }
 
+function hasModel(name, word) {
+  return new RegExp(`(?:^|[^a-z])${word}(?:[^a-z]|$)`).test(name.toLowerCase());
+}
+
 /** Known model words from the published names. Unknown aircraft stay in Other aircraft. */
 function aircraftKind(name) {
-  const n = name.toLowerCase();
-  if (n.includes("dzy") || n.includes("drone")) return "drones";
-  if (n.includes("lazer") || n.includes("p-996") || n.includes("buzzard") || n.includes("valkyrie")) return "military";
-  if (n.includes("dodo")) return "seaplanes";
-  if (n.includes("shamal") || n.includes("nimbus")) return "jets";
-  if (n.includes("duster") || n.includes("mallard") || n.includes("mammatus")) return "light";
-  if (n.includes("maverick") || n.includes("cargobob") || n.includes("swift") || n.includes("volatus") || n.includes("sparrow")) return "helicopters";
+  if (hasModel(name, "dzy") || hasModel(name, "drone")) return "drones";
+  if (hasModel(name, "lazer") || hasModel(name, "buzzard") || hasModel(name, "valkyrie")) return "military";
+  if (hasModel(name, "dodo")) return "seaplanes";
+  if (hasModel(name, "shamal") || hasModel(name, "nimbus")) return "jets";
+  if (hasModel(name, "duster") || hasModel(name, "mallard") || hasModel(name, "mammatus")) return "light";
+  if (hasModel(name, "maverick") || hasModel(name, "cargobob") || hasModel(name, "swift") || hasModel(name, "volatus") || hasModel(name, "sparrow")) return "helicopters";
   return null;
 }
 
