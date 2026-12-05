@@ -1,5 +1,5 @@
 /* Bump CACHE when shipped files change so old caches are dropped. */
-const CACHE = "gta6-tracker-v24";
+const CACHE = "gta6-tracker-v25";
 
 const RELATIVE_ASSETS = [
   "./index.html",
