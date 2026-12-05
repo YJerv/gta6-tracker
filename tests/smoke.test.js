@@ -411,6 +411,10 @@ test("a selected car is the only pin, and zoom follows precision", () => {
   );
   assert.match(one, /data-clear/);
   assert.match(one, /Show all cars/);
+  assert.match(one, /data-detail-sheet/);
+  assert.match(one, /data-detail-close/);
+  assert.match(one, />Go to map</);
+  assert.doesNotMatch(one, /id="car-card"/);
 
   const street = renderMain({
     ...model(progress, { section: "cars" }),
@@ -553,6 +557,8 @@ test("weapons reuse the map list, skip empty pins, and filter by type", () => {
   assert.match(card, /src="images\/weapons\/weapon-kingfishers-w-22\.jpg"/);
   assert.match(card, /Unverified image/);
   assert.match(card, /data-clear/);
+  assert.match(card, /data-detail-sheet/);
+  assert.match(card, />Go to map</);
   assert.deepEqual(
     [...card.matchAll(/data-pin="([^"]+)"/g)].map((match) => match[1]),
     ["weapon-kingfishers-w-22"],
@@ -564,6 +570,8 @@ test("weapons reuse the map list, skip empty pins, and filter by type", () => {
   });
   assert.match(probable, /Probable location/);
   assert.match(probable, /No map pin/);
+  assert.match(probable, /data-detail-close/);
+  assert.doesNotMatch(probable, /Go to map/);
   assert.equal([...probable.matchAll(/data-pin="/g)].length, 0);
 
   const blank = renderMain({

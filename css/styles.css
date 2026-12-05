@@ -937,6 +937,69 @@ main[data-section="all"] {
   line-height: 1;
 }
 
+.detail-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.detail-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: rgba(8, 4, 14, 0.72);
+}
+.detail-panel {
+  position: relative;
+  z-index: 1;
+  width: min(480px, 100%);
+  max-height: min(86dvh, 760px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--amber);
+  border-radius: 18px 18px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.detail-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: none;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.detail-close,
+.detail-go {
+  min-height: max(44px, 2.75rem);
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: max(16px, 1rem);
+}
+.detail-close {
+  min-width: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  background: var(--bg-2);
+  color: var(--ink);
+}
+.detail-go {
+  flex: 1;
+  border: 0;
+  background: linear-gradient(90deg, var(--pink), var(--amber));
+  color: var(--ink-amber);
+}
+.detail-body {
+  overflow: auto;
+  padding: 12px 12px 16px;
+}
+.detail-body .card { margin: 0; }
+
 .car-card { position: relative; }
 .car-card .poi-close {
   position: absolute;
@@ -1850,12 +1913,12 @@ textarea { min-height: 140px; resize: vertical; }
 
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root { --ink: #fff; --muted: #fff; --faint: #fff; --line: #fff; }
-  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-launch, .poi-marker, .poi-filters, .poi-card, .poi-close { border-width: 2px; }
+  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-launch, .poi-marker, .poi-filters, .poi-card, .poi-close, .detail-panel, .detail-close { border-width: 2px; }
 }
 
 @media (prefers-contrast: more) and (prefers-color-scheme: light) {
   :root { --ink: #000; --muted: #1a0a12; --faint: #1a0a12; --line: #000; --bg: #fff; --bg-2: #fff; }
-  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-launch, .poi-filters, .poi-card, .poi-close { border: 2px solid #000; color: #000; background: #fff; }
+  .goal-banner, .skill-row, .car-found, .tabs button, .drill, .chapter-toggle, .all-map-launch, .poi-filters, .poi-card, .poi-close, .detail-panel, .detail-close { border: 2px solid #000; color: #000; background: #fff; }
   .all-map-credit { color: #000; }
   .map-name { color: #000; text-shadow: 0 0 2px #fff, 1px 0 0 #fff, -1px 0 0 #fff, 0 1px 0 #fff, 0 -1px 0 #fff; }
   .map-areas polygon { fill: rgba(0, 0, 0, 0.12); stroke: #000; stroke-width: 3; }

@@ -179,6 +179,7 @@ function render() {
   glideToken += 1;
   const route = currentRoute();
   const switched = Boolean(state.lastSection) && state.lastSection !== route.section;
+  const scrollHere = window.scrollY;
   if (switched && MAP_LISTS[state.lastSection]) {
     state.scroll[state.lastSection] = window.scrollY;
     state.mapViews[state.lastSection] = { ...state.mapView };
@@ -189,6 +190,8 @@ function render() {
     state.pendingScroll = state.scroll[route.section] || 0;
   } else if (switched) {
     state.pendingScroll = 0;
+  } else if (state.pendingScroll == null) {
+    state.pendingScroll = scrollHere;
   }
   const spec = listSpec(route.section);
   const filters = spec ? state.filters[spec.id] : null;
@@ -379,6 +382,10 @@ function onClick(event) {
     location.hash = `#/${route.section}/${sub.dataset.sub}`;
     return;
   }
+  if (target.closest("[data-detail-close]")) {
+    closeDetail();
+    return;
+  }
   if (target.closest("[data-clear]")) {
     showAllPins();
     return;
@@ -487,6 +494,7 @@ function onClick(event) {
     } else if (listSpec(section)) {
       state.picked[section] = id;
     }
+    state.restoreFocus = ".detail-close";
     render();
     setMapOpen(true);
     return;
@@ -530,8 +538,11 @@ function onClick(event) {
   const pinOpen = target.closest("[data-pin], [data-open]");
   if (pinOpen && !(pinOpen instanceof HTMLSelectElement)) {
     const spec = listSpec(currentRoute().section);
-    if (spec?.id === "steal" || spec?.id === "skills") focusBoard(spec.id, pinOpen.dataset.open || pinOpen.dataset.pin, null);
-    else focusPin(pinOpen.dataset.pin || pinOpen.dataset.open);
+    const id = pinOpen.dataset.open || pinOpen.dataset.pin;
+    rememberDetail();
+    state.restoreFocus = ".detail-close";
+    if (spec?.id === "steal" || spec?.id === "skills") focusBoard(spec.id, id, null, { animate: false });
+    else focusPin(id, { animate: false });
     return;
   }
   const zoom = target.closest("[data-map-zoom]");
@@ -763,10 +774,8 @@ function focusBoard(section, itemId, spotId, { animate = true } = {}) {
     return;
   }
   const to = points.length === 1 ? mapViewForCar(points[0], frame) : mapViewForPoints(points, frame);
-  if (animate) {
-    glideMap(from, to);
-    document.querySelector("[data-map-stage]")?.scrollIntoView({ block: "start", behavior: "smooth" });
-  } else {
+  if (animate) glideMap(from, to);
+  else {
     state.mapView = to;
     applyMapTransform(to, { instant: true });
   }
@@ -795,13 +804,40 @@ function focusPin(id, { animate = true } = {}) {
   const frame = mapFrame();
   if (!car || car.mapX == null || car.mapY == null || !frame || state.picked[spec.id] !== id) return;
   const to = mapViewForCar(car, frame);
-  if (animate) {
-    glideMap(from, to);
-    document.querySelector("[data-map-stage]")?.scrollIntoView({ block: "start", behavior: "smooth" });
-  } else {
+  if (animate) glideMap(from, to);
+  else {
     state.mapView = to;
     applyMapTransform(to, { instant: true });
   }
+}
+
+let detailPushed = false;
+
+function rememberDetail() {
+  if (detailPushed) return;
+  history.pushState({ detail: true }, "");
+  detailPushed = true;
+}
+
+function closeDetail() {
+  const spec = listSpec(currentRoute().section);
+  if (spec && state.picked[spec.id]) {
+    state.restoreFocus = `[data-open="${CSS.escape(state.picked[spec.id])}"]`;
+  }
+  if (detailPushed) {
+    history.back();
+    return;
+  }
+  finishCloseDetail();
+}
+
+function finishCloseDetail() {
+  detailPushed = false;
+  const spec = listSpec(currentRoute().section);
+  if (!spec || !state.picked[spec.id]) return;
+  state.picked[spec.id] = null;
+  if (state.spot) state.spot[spec.id] = null;
+  render();
 }
 
 function showAllPins({ animate = true } = {}) {
@@ -1486,6 +1522,11 @@ function bind() {
   window.addEventListener("hashchange", () => {
     if (state) render();
   });
+  window.addEventListener("popstate", (event) => {
+    if (!state || !detailPushed) return;
+    if (event.state && event.state.detail) return;
+    finishCloseDetail();
+  });
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredPrompt = event;
@@ -1500,8 +1541,12 @@ function bind() {
     paintAllMap();
   });
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    if (state?.mapOpen) setMapOpen(false);
+    if (event.key !== "Escape" || !state) return;
+    if (state.mapOpen) {
+      setMapOpen(false);
+      return;
+    }
+    if (document.querySelector("[data-detail-sheet]")) closeDetail();
   });
 }
 

@@ -562,7 +562,9 @@ function renderSkills(model) {
       <div class="skill-group-body"${open ? "" : " hidden"}>${rows}</div>
     </section>`;
   }).join("") || `<p class="fine">No skills in this filter.</p>`;
-  const card = selected ? renderSkillCard(selected.item, found, spot) : `<p class="fine">${e(MAP_LISTS.skills.prompt)}</p>`;
+  const card = selected ? detailSheet(renderSkillCard(selected.item, found, spot), {
+    mapId: selected.item.locations.length ? selected.item.id : "",
+  }) : "";
   const hiddenHtml = [...new Set(hidden.map((row) => row.item.chapterOrder))].map((order) => shield(
     order === 0 ? "Open skills" : `Skills in chapter ${order}`,
     "Names stay covered until you show this chapter or turn spoilers off.",
@@ -583,7 +585,7 @@ function renderSkills(model) {
       </div>
     </div>
     <div class="filter-row">${filters}</div>
-    <div id="car-card">${card}</div>
+    ${card}
     <div class="car-list">${list}</div>
     ${hiddenHtml}
     <div class="map-credits">${credit}</div>`;
@@ -628,7 +630,7 @@ function renderSkillCard(item, found, spot) {
   return `<article class="card car-card">
     ${carFigure(item)}
     <p class="kicker">${e(chapter)} · ${e(item.category)}</p>
-    <h3>${e(item.title)}</h3>
+    <h3 id="detail-title">${e(item.title)}</h3>
     ${advice ? `<p class="badge-row">${advice}</p>` : ""}
     <div class="goal-banner">
       <p class="goal-kicker">Goal</p>
@@ -644,7 +646,7 @@ function renderSkillCard(item, found, spot) {
     ${settings}
     <h4 class="skill-heading">Drills</h4>
     ${drills}
-    ${spots ? `<h4 class="skill-heading">Drill spots</h4>${spots}<button type="button" class="btn-ghost" data-show-map="${e(item.id)}">Show on map</button>` : ""}
+    ${spots ? `<h4 class="skill-heading">Drill spots</h4>${spots}` : ""}
     ${item.notes ? `<h4 class="skill-heading">Notes</h4><p class="summary">${e(item.notes)}</p>` : ""}
     ${foldSection("Sources", `<p class="source">${linkify(item.source || "No source yet.")}</p>`)}
   </article>`;
@@ -845,10 +847,9 @@ function renderCarCard(entry, number, model, spec) {
   const noPin = car.mapX == null || car.mapY == null;
   const probable = car.verified === false || car.precision === "area";
   return `<article class="card car-card">
-    <button type="button" class="poi-close" data-clear aria-label="Close">×</button>
     ${carFigure(car)}
     <p class="kicker">${e(name)} ${number} · ${e(chapter)}</p>
-    <h3>${e(car.title)}</h3>
+    <h3 id="detail-title">${e(car.title)}</h3>
     <p class="badge-row">${badges(car)} <span class="badge badge-precision precision-${e(car.precision)}">${e(precisionLabel)}</span>${noPin ? ` <span class="badge no-pin">No map pin</span>` : ""}</p>
     <p class="summary">${e(car.area)}</p>
     <p class="pin-note">${e(posterNote)}</p>
@@ -858,8 +859,23 @@ function renderCarCard(entry, number, model, spec) {
       <span class="tick-box"></span>
       <span>${found ? "Found" : "Found it"}</span>
     </button>
-    ${noPin ? "" : `<button type="button" class="btn-ghost" data-show-map="${e(car.id)}">Show on map</button>`}
   </article>`;
+}
+
+function detailSheet(body, { mapId = "" } = {}) {
+  const go = mapId
+    ? `<button type="button" class="detail-go" data-show-map="${e(mapId)}">Go to map</button>`
+    : "";
+  return `<div class="detail-sheet" data-detail-sheet>
+    <button type="button" class="detail-backdrop" data-detail-close aria-label="Close"></button>
+    <div class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <div class="detail-bar">
+        <button type="button" class="detail-close" data-detail-close>Close</button>
+        ${go}
+      </div>
+      <div class="detail-body">${body}</div>
+    </div>
+  </div>`;
 }
 
 function filterSelect(name, label, value, options) {
@@ -923,8 +939,10 @@ function renderMapList(model, spec) {
     return `<button type="button" class="map-pin precision-${e(pinPrecision)}${selectedClass}" data-pin="${e(entry.car.id)}" data-map-x="${entry.car.mapX}" data-map-y="${entry.car.mapY}" data-chapter="${e(chapter)}" aria-label="Show ${e(spec.noun)} ${number}, chapter ${e(chapter)}, ${e(pinPrecision)}"><span class="map-dot">${number}</span></button>`;
   }).join("");
   const card = selected
-    ? renderCarCard(selected, numberOf(selected), model, spec)
-    : `<p class="fine">${e(spec.prompt)}</p>`;
+    ? detailSheet(renderCarCard(selected, numberOf(selected), model, spec), {
+      mapId: selected.car.mapX == null || selected.car.mapY == null ? "" : selected.car.id,
+    })
+    : "";
   const showAll = selected
     ? `<button type="button" class="map-clear" data-clear>Show all ${e(spec.plural)}</button>`
     : "";
@@ -971,7 +989,7 @@ function renderMapList(model, spec) {
     ${legend ? `<p class="map-legend">${legend}</p>` : ""}
     <div class="filter-row">${filters}</div>
     <div class="filter-area">${areaSelect}</div>
-    <div id="car-card">${card}</div>
+    ${card}
     <div class="car-list">${list}</div>
     ${hiddenHtml}
     <div class="map-credits">${credit}</div>`;
@@ -1088,7 +1106,9 @@ function renderSteal(model) {
       ${noPin ? `<span class="no-pin">No map pin</span>` : `<span class="spot-count">${count.done}/${count.total}</span>`}
     </button>`;
   }).join("") || `<p class="fine">No jobs in this filter.</p>`;
-  const card = selected ? renderStealCard(selected, found, spec) : `<p class="fine">${e(spec.prompt)}</p>`;
+  const card = selected ? detailSheet(renderStealCard(selected, found, spec), {
+    mapId: selected.locations.length ? selected.id : "",
+  }) : "";
   const hiddenHtml = [...new Set(hidden.map((item) => item.chapterOrder))].map((order) => shield(
     order === 0 ? "Open-world jobs" : `Jobs in chapter ${order}`,
     "Names stay covered until you show this chapter or turn spoilers off.",
@@ -1107,7 +1127,7 @@ function renderSteal(model) {
       </div>
     </div>
     <div class="filter-row filter-row-4">${filters}</div>
-    <div id="car-card">${card}</div>
+    ${card}
     <div class="car-list">${list}</div>
     ${hiddenHtml}
     <div class="map-credits">${credit}</div>`;
@@ -1131,10 +1151,9 @@ function renderStealCard(item, found, spec) {
     ? `<button type="button" class="car-found" data-tick="steal:${e(item.id)}" aria-pressed="${found.has(item.id) ? "true" : "false"}" aria-label="${found.has(item.id) ? "Clear" : "Done"} ${e(item.title)}"><span class="tick-box"></span><span>${found.has(item.id) ? "Done" : "Mark done"}</span></button>`
     : `<p class="spot-count-line">${count.done} of ${count.total} spots done</p>`;
   return `<article class="card car-card">
-    <button type="button" class="poi-close" data-clear aria-label="Close">×</button>
     ${carFigure(item)}
     <p class="kicker">${item.chapterOrder === 0 ? "Open world" : `Chapter ${item.chapterOrder}`} · ${e(item.category)}</p>
-    <h3>${e(item.title)}</h3>
+    <h3 id="detail-title">${e(item.title)}</h3>
     <p class="badge-row">${item.verified ? `<span class="badge badge-sourced">Sourced</span>` : `<span class="badge badge-placeholder">Not fully confirmed</span>`} ${heat} ${noPin ? `<span class="badge no-pin">No map pin</span>` : ""}</p>
     <p class="payout-line">${e(payoutLine(item))}</p>
     <p class="summary">${e(item.summary)}</p>
@@ -1147,7 +1166,6 @@ function renderStealCard(item, found, spec) {
     ${foldSection("Sources", `<p class="source">${linkify(item.source || "No source yet.")}</p>`)}
     ${spots}
     ${itemTick}
-    ${noPin ? "" : `<button type="button" class="btn-ghost" data-show-map="${e(item.id)}">Show on map</button>`}
   </article>`;
 }
 
