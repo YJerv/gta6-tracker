@@ -339,10 +339,34 @@ async function installApp() {
   render();
 }
 
+function nearestPin(clientX, clientY, root) {
+  const nodes = [...root.querySelectorAll(".poi-marker, .map-pin")];
+  let best = null;
+  for (let index = 0; index < nodes.length; index += 1) {
+    const node = nodes[index];
+    const rect = node.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2) continue;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const radius = Math.min(rect.width, rect.height) / 2;
+    const distance = Math.hypot(clientX - cx, clientY - cy);
+    if (distance > radius) continue;
+    if (!best || distance < best.distance - 0.5 || (Math.abs(distance - best.distance) <= 0.5 && index > best.index)) {
+      best = { node, index, distance };
+    }
+  }
+  return best ? best.node : null;
+}
+
 function onClick(event) {
-  const target = event.target;
+  let target = event.target;
   if (!(target instanceof Element) || !state) return;
   if (Date.now() < ignoreClicksUntil) return;
+  const stage = target.closest("[data-all-stage], [data-map-stage]");
+  if (stage && !target.closest("[data-map-close], [data-map-open], [data-all-zoom], [data-map-zoom], [data-clear], .map-layers, .poi-card")) {
+    const pin = nearestPin(event.clientX, event.clientY, stage);
+    if (pin) target = pin;
+  }
 
   const tab = target.closest("[data-tab]");
   if (tab) {
@@ -1065,7 +1089,7 @@ function paintAllMap() {
   const draw = placed.length > 240 ? clusterPois(placed) : placed.map((entry) => ({ ...entry, count: 1 }));
   for (const entry of draw) {
     if (entry.count > 1) {
-      pinHtml += `<button type="button" class="poi-marker poi-cluster" data-poi-zoom="${entry.geo.lng},${entry.geo.lat}" style="left:${entry.sx}px;top:${entry.sy}px;--pin:#ff4f9a" aria-label="${entry.count} places"><span class="poi-count">${entry.count}</span></button>`;
+      pinHtml += `<button type="button" class="poi-marker poi-cluster" data-poi-zoom="${entry.geo.lng},${entry.geo.lat}" style="left:${entry.sx}px;top:${entry.sy}px;--pin:#ff4f9a" aria-label="${entry.count} places"><span class="poi-badge poi-count">${entry.count}</span></button>`;
       continue;
     }
     const item = entry.item;
@@ -1073,7 +1097,7 @@ function paintAllMap() {
     const fav = state.poiFav.includes(item.id);
     const selected = state.poiId === item.id ? " is-selected" : "";
     const symbol = symbolForPoi(item);
-    pinHtml += `<button type="button" class="poi-marker${done ? " is-done" : ""}${fav ? " is-fav" : ""}${selected}" data-poi="${escapeHtml(item.id)}" style="left:${entry.sx}px;top:${entry.sy}px;--pin:${escapeHtml(symbol.color)}" aria-label="${escapeHtml(item.name)}, ${escapeHtml(item.category)}">${iconSvg(symbol.icon)}</button>`;
+    pinHtml += `<button type="button" class="poi-marker${done ? " is-done" : ""}${fav ? " is-fav" : ""}${selected}" data-poi="${escapeHtml(item.id)}" style="left:${entry.sx}px;top:${entry.sy}px;--pin:${escapeHtml(symbol.color)}" aria-label="${escapeHtml(item.name)}, ${escapeHtml(item.category)}"><span class="poi-badge">${iconSvg(symbol.icon)}</span></button>`;
   }
   pins.innerHTML = pinHtml;
   paintMapLayers(originX, originY, view.zoom, width, height);
