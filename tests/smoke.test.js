@@ -848,6 +848,11 @@ test("All tab uses GTAVIMap tiles and can filter places", () => {
   assert.match(page, /data-poi-group-toggle="vehicles-boats-kayaks"/);
   assert.match(page, /data-poi-group-toggle="vehicles-aircraft-helicopters"/);
   assert.match(page, /data-poi-group-toggle="vehicles-cars-classic"/);
+  assert.match(page, /data-poi-group-toggle="collectibles"[^>]*>[\s\S]*?class="poi-glyph"/);
+  assert.match(page, /data-poi-group-toggle="vehicles-aircraft-helicopters"[^>]*>[\s\S]*?class="poi-glyph"/);
+  assert.match(page, /data-poi-cat="[^"]+"[\s\S]{0,240}class="poi-glyph"/);
+  assert.match(page, /<svg viewBox="0 0 24 24"/);
+  assert.doesNotMatch(page, /class="poi-swatch"/);
   const tree = groupPois(data.pois.categories, data.pois.items, "");
   assert.deepEqual(tree.missing, []);
   assert.equal(tree.groups.reduce((sum, group) => sum + group.count, 0), data.pois.items.length);
@@ -892,8 +897,16 @@ test("All tab uses GTAVIMap tiles and can filter places", () => {
   assert.equal(fav.length, 1);
   const cars = renderMain(model(emptyProgress(NOW), { section: "cars" }));
   assert.match(cars, /data-map-stage/);
-  assert.match(cars, />Full screen</);
+  assert.match(cars, /class="all-map-launch"[^>]*>Map</);
+  assert.doesNotMatch(cars, /Full screen/);
   assert.doesNotMatch(cars, /data-all-stage/);
+  const weapons = renderMain(model(emptyProgress(NOW), { section: "weapons" }));
+  const steal = renderMain(model(emptyProgress(NOW), { section: "steal" }));
+  const skillsPage = renderMain(model(emptyProgress(NOW), { section: "skills" }));
+  for (const html of [weapons, steal, skillsPage]) {
+    assert.match(html, /class="all-map-launch"[^>]*>Map</);
+    assert.doesNotMatch(html, /Full screen/);
+  }
 });
 
 test("the page, manifest, and service worker are static and relative", () => {

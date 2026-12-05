@@ -1,6 +1,8 @@
 import { MAP_LISTS, POI_DONE_KEY, POI_FAV_KEY, POI_FILTER_KEY, SKILLS_FOUND_KEY, SKILLS_GROUPS_KEY, STEAL_FOUND_KEY, WEAPONS_FOUND_KEY, isTabEnabled, readFilters, readIdList, writeFilters, writeIdList } from "./config.js";
 import { escapeHtml } from "./html.js";
-import { categoryColor, clampView, filterPois, gameToLngLat, lngLatToTile, mapCenter, tileUrl, MAX_ZOOM, MIN_ZOOM, MAP_BOUNDS } from "./poi-map.js";
+import { clampView, filterPois, gameToLngLat, lngLatToTile, mapCenter, tileUrl, MAX_ZOOM, MIN_ZOOM, MAP_BOUNDS } from "./poi-map.js";
+import { symbolForCategory } from "./poi-groups.js";
+import { iconSvg } from "./icons.js";
 import { illustrationCredits, mapViewForCar, mapViewForPoints, renderMain, parseRoute, ROUTES, skillTotals, stealTotals } from "./render.js";
 import {
   STORAGE_KEY,
@@ -448,6 +450,21 @@ function onClick(event) {
     writePoiFilters();
     layerToggle.setAttribute("aria-pressed", state.poiUi[key] ? "true" : "false");
     paintAllMap();
+    return;
+  }
+  const showMap = target.closest("[data-show-map]");
+  if (showMap) {
+    const section = currentRoute().section;
+    const id = showMap.dataset.showMap;
+    if (section === "steal" || section === "skills") {
+      state.picked[section] = id;
+      if (!state.spot) state.spot = {};
+      state.spot[section] = null;
+    } else if (listSpec(section)) {
+      state.picked[section] = id;
+    }
+    render();
+    setMapOpen(true);
     return;
   }
   if (target.closest("[data-map-open]")) {
@@ -973,6 +990,12 @@ function zoomAll(delta, clientX, clientY) {
   paintAllMap();
 }
 
+function symbolForPoi(item) {
+  const categories = state.data?.pois?.categories || [];
+  const category = categories.find((entry) => entry.key === item.categoryKey);
+  return category ? symbolForCategory(category) : symbolForCategory({ group: "", key: "", name: "" });
+}
+
 function paintAllMap() {
   const stage = document.querySelector("[data-all-stage]");
   const tiles = document.querySelector("[data-all-tiles]");
@@ -1042,15 +1065,15 @@ function paintAllMap() {
   const draw = placed.length > 240 ? clusterPois(placed) : placed.map((entry) => ({ ...entry, count: 1 }));
   for (const entry of draw) {
     if (entry.count > 1) {
-      pinHtml += `<button type="button" class="poi-marker poi-cluster" data-poi-zoom="${entry.geo.lng},${entry.geo.lat}" style="left:${entry.sx}px;top:${entry.sy}px" aria-label="${entry.count} places"><span>${entry.count}</span></button>`;
+      pinHtml += `<button type="button" class="poi-marker poi-cluster" data-poi-zoom="${entry.geo.lng},${entry.geo.lat}" style="left:${entry.sx}px;top:${entry.sy}px;--pin:#ff4f9a" aria-label="${entry.count} places"><span class="poi-count">${entry.count}</span></button>`;
       continue;
     }
     const item = entry.item;
     const done = state.poiDone.includes(item.id);
     const fav = state.poiFav.includes(item.id);
     const selected = state.poiId === item.id ? " is-selected" : "";
-    const letter = item.category.slice(0, 1).toUpperCase();
-    pinHtml += `<button type="button" class="poi-marker${done ? " is-done" : ""}${fav ? " is-fav" : ""}${selected}" data-poi="${escapeHtml(item.id)}" style="left:${entry.sx}px;top:${entry.sy}px;--poi:${escapeHtml(categoryColor(item.categoryKey))}" aria-label="${escapeHtml(item.name)}, ${escapeHtml(item.category)}"><span>${escapeHtml(letter)}</span></button>`;
+    const symbol = symbolForPoi(item);
+    pinHtml += `<button type="button" class="poi-marker${done ? " is-done" : ""}${fav ? " is-fav" : ""}${selected}" data-poi="${escapeHtml(item.id)}" style="left:${entry.sx}px;top:${entry.sy}px;--pin:${escapeHtml(symbol.color)}" aria-label="${escapeHtml(item.name)}, ${escapeHtml(item.category)}">${iconSvg(symbol.icon)}</button>`;
   }
   pins.innerHTML = pinHtml;
   paintMapLayers(originX, originY, view.zoom, width, height);
@@ -1346,6 +1369,7 @@ function onAllTouchMove(event) {
 
 function onAllTouchEnd(event) {
   dropTouches(allTouches, event);
+  if (event.touches.length === 0) allTouches.clear();
   if (allTouches.size < 2) allPinch = null;
 }
 
@@ -1391,6 +1415,7 @@ function onCarTouchMove(event) {
 
 function onCarTouchEnd(event) {
   dropTouches(carTouches, event);
+  if (event.touches.length === 0) carTouches.clear();
   if (carTouches.size < 2) carPinch = null;
   if (carTouches.size === 0) document.querySelector("[data-map-stage]")?.classList.remove("is-panning");
 }

@@ -1,6 +1,7 @@
 import { DEFAULT_TAB, MAP_LISTS, isTabEnabled, tabForHash } from "./config.js";
-import { GTAVI_CREDIT, GTAVI_URL, categoryColor } from "./poi-map.js";
-import { groupPois } from "./poi-groups.js";
+import { GTAVI_CREDIT, GTAVI_URL } from "./poi-map.js";
+import { groupPois, symbolForBranch } from "./poi-groups.js";
+import { iconSvg } from "./icons.js";
 import { escapeHtml as e } from "./html.js";
 import {
   completionReport,
@@ -570,11 +571,11 @@ function renderSkills(model) {
   const credit = `${map.imageCredit ? `<p class="map-credit">${e(map.imageCredit)}</p>` : ""}${map.source ? `<p class="map-credit">${e(map.source)}</p>` : ""}`;
   const note = "Drills and goals are coaching suggestions built on sourced mechanics. Notes say when a guide gives the target. Xbox Series X|S, Default control scheme.";
   return `<p class="coach-note">${e(note)}</p>
+    <button type="button" class="all-map-launch" data-map-open>Map</button>
     <div class="map-stage" data-map-stage>
       <div class="map-layer" data-map-layer data-map-ratio="${ratioValue}" style="aspect-ratio:${ratio}">${picture}</div>
       ${pinHtml}
       ${showAll}
-      <button type="button" class="map-open" data-map-open>Full screen</button>
       <button type="button" class="map-close" data-map-close>Close</button>
       <div class="map-zoom">
         <button type="button" data-map-zoom="out" aria-label="Zoom out">−</button>
@@ -643,7 +644,7 @@ function renderSkillCard(item, found, spot) {
     ${settings}
     <h4 class="skill-heading">Drills</h4>
     ${drills}
-    ${spots ? `<h4 class="skill-heading">Drill spots</h4>${spots}` : ""}
+    ${spots ? `<h4 class="skill-heading">Drill spots</h4>${spots}<button type="button" class="btn-ghost" data-show-map="${e(item.id)}">Show on map</button>` : ""}
     ${item.notes ? `<h4 class="skill-heading">Notes</h4><p class="summary">${e(item.notes)}</p>` : ""}
     ${foldSection("Sources", `<p class="source">${linkify(item.source || "No source yet.")}</p>`)}
   </article>`;
@@ -857,6 +858,7 @@ function renderCarCard(entry, number, model, spec) {
       <span class="tick-box"></span>
       <span>${found ? "Found" : "Found it"}</span>
     </button>
+    ${noPin ? "" : `<button type="button" class="btn-ghost" data-show-map="${e(car.id)}">Show on map</button>`}
   </article>`;
 }
 
@@ -953,13 +955,13 @@ function renderMapList(model, spec) {
     order == null ? `${spec.id}-chapter-start` : `${spec.id}-chapter-${order}`,
   )).join("");
   const credit = `${map.imageCredit ? `<p class="map-credit">${e(map.imageCredit)}</p>` : ""}${map.source ? `<p class="map-credit">${e(map.source)}</p>` : ""}`;
-  return `<div class="map-stage" data-map-stage>
+  return `<button type="button" class="all-map-launch" data-map-open>Map</button>
+    <div class="map-stage" data-map-stage>
       <div class="map-layer" data-map-layer data-map-ratio="${ratioValue}" style="aspect-ratio:${ratio}">
         ${picture}
       </div>
       ${pinHtml}
       ${showAll}
-      <button type="button" class="map-open" data-map-open>Full screen</button>
       <button type="button" class="map-close" data-map-close>Close</button>
       <div class="map-zoom">
         <button type="button" data-map-zoom="out" aria-label="Zoom out">−</button>
@@ -1093,11 +1095,11 @@ function renderSteal(model) {
     `steal-chapter-${order}`,
   )).join("");
   const credit = `${map.imageCredit ? `<p class="map-credit">${e(map.imageCredit)}</p>` : ""}${map.source ? `<p class="map-credit">${e(map.source)}</p>` : ""}`;
-  return `<div class="map-stage" data-map-stage>
+  return `<button type="button" class="all-map-launch" data-map-open>Map</button>
+    <div class="map-stage" data-map-stage>
       <div class="map-layer" data-map-layer data-map-ratio="${ratioValue}" style="aspect-ratio:${ratio}">${picture}</div>
       ${pinHtml}
       ${showAll}
-      <button type="button" class="map-open" data-map-open>Full screen</button>
       <button type="button" class="map-close" data-map-close>Close</button>
       <div class="map-zoom">
         <button type="button" data-map-zoom="out" aria-label="Zoom out">−</button>
@@ -1145,7 +1147,13 @@ function renderStealCard(item, found, spec) {
     ${foldSection("Sources", `<p class="source">${linkify(item.source || "No source yet.")}</p>`)}
     ${spots}
     ${itemTick}
+    ${noPin ? "" : `<button type="button" class="btn-ghost" data-show-map="${e(item.id)}">Show on map</button>`}
   </article>`;
+}
+
+function poiGlyph(id) {
+  const symbol = symbolForBranch(id);
+  return `<span class="poi-glyph" style="--pin:${symbol.color}" aria-hidden="true">${iconSvg(symbol.icon)}</span>`;
 }
 
 function renderPoiBranch(node, openGroups, force, hidden) {
@@ -1154,13 +1162,14 @@ function renderPoiBranch(node, openGroups, force, hidden) {
     ? node.children.map((child) => renderPoiBranch(child, openGroups, force, hidden)).join("")
     : node.categories.map((category) => `<label class="poi-check">
         <input type="checkbox" data-poi-cat="${e(category.key)}"${hidden.has(category.key) ? "" : " checked"}>
-        <i class="poi-swatch" style="background:${e(categoryColor(category.key))}"></i>
+        ${poiGlyph(node.id)}
         <span>${e(category.name)}</span>
         <span class="count">${category.count}</span>
       </label>`).join("");
   return `<section class="poi-group${node.depth ? " poi-subgroup" : ""}">
     <button type="button" class="chapter-toggle" data-poi-group-toggle="${e(node.id)}" aria-expanded="${open ? "true" : "false"}">
       ${chevron(open)}
+      ${poiGlyph(node.id)}
       <span class="chapter-name">${e(node.label)}</span>
       <span class="count">${node.count}</span>
     </button>

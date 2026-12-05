@@ -24,7 +24,7 @@ export const MAP_LISTS = {
     plural: "cars",
     progressList: "cars",
     primary: "chapter",
-    prompt: "Tap a pin or a car in the list.",
+    prompt: "Open Map, or choose Show on map from a car.",
   },
   weapons: {
     id: "weapons",
@@ -33,7 +33,7 @@ export const MAP_LISTS = {
     plural: "weapons",
     progressList: "weaponPins",
     primary: "category",
-    prompt: "Tap a pin or a weapon in the list.",
+    prompt: "Open Map, or choose Show on map from a weapon.",
   },
   steal: {
     id: "steal",
@@ -42,7 +42,7 @@ export const MAP_LISTS = {
     plural: "jobs",
     progressList: "stealSpots",
     primary: "category",
-    prompt: "Tap a job to see its spots on the map.",
+    prompt: "Open Map, or choose Show on map from a job.",
   },
   skills: {
     id: "skills",
@@ -51,7 +51,7 @@ export const MAP_LISTS = {
     plural: "skills",
     progressList: "skillGoals",
     primary: "category",
-    prompt: "Tap a skill to open the steps, drills, and goal.",
+    prompt: "Tap a skill for the steps, drills, and goal. Show on map opens the drill spots.",
   },
 };
 

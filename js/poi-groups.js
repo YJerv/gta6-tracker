@@ -276,3 +276,93 @@ export function groupPois(categories, items, query) {
   }
   return { groups, missing, filtering: Boolean(needle) };
 }
+
+export const GROUP_COLOR = {
+  collectibles: "#ff4f9a",
+  activities: "#ffb020",
+  places: "#5ce1ff",
+  explore: "#c9a6ff",
+  vehicles: "#ff8a3d",
+};
+
+const GROUP_ICON = {
+  collectibles: "card",
+  activities: "star",
+  places: "bag",
+  explore: "chest",
+  vehicles: "sedan",
+};
+
+const SUB_ICON = {
+  "collectibles-cards": "card",
+  "collectibles-waink": "monument",
+  "activities-missions": "star",
+  "activities-side": "target",
+  "activities-races": "flag",
+  "activities-crime": "mask",
+  "activities-encounters": "alert",
+  "places-food": "burger",
+  "places-shops": "bag",
+  "places-fuel": "fuel",
+  "places-poi": "pin",
+  "places-garages": "garage",
+  "explore-treasures": "chest",
+  "explore-reading": "book",
+  "explore-art": "spray",
+  "explore-eggs": "egg",
+  "vehicles-aircraft-seaplanes": "seaplane",
+  "vehicles-aircraft-helicopters": "heli",
+  "vehicles-aircraft-light": "plane",
+  "vehicles-aircraft-jets": "jet",
+  "vehicles-aircraft-military": "fighter",
+  "vehicles-aircraft-drones": "drone",
+  "vehicles-aircraft-other": "planeUnknown",
+  "vehicles-bikes-bicycles": "bicycle",
+  "vehicles-bikes-motorbikes": "motorbike",
+  "vehicles-bikes-quads": "quad",
+  "vehicles-boats-airboats": "airboat",
+  "vehicles-boats-inflatables": "inflatable",
+  "vehicles-boats-jetskis": "jetski",
+  "vehicles-boats-kayaks": "kayak",
+  "vehicles-boats-other": "speedboat",
+  "vehicles-cars-classic": "classic",
+  "vehicles-cars-compact": "compact",
+  "vehicles-cars-convertible": "convertible",
+  "vehicles-cars-coupe": "coupe",
+  "vehicles-cars-custom": "custom",
+  "vehicles-cars-electric": "electric",
+  "vehicles-cars-hyper": "hyper",
+  "vehicles-cars-luxury": "luxury",
+  "vehicles-cars-muscle": "muscle",
+  "vehicles-cars-off_road": "offroad",
+  "vehicles-cars-pickup": "pickup",
+  "vehicles-cars-sedan": "sedan",
+  "vehicles-cars-sport": "sport",
+  "vehicles-cars-sport_classic": "sportclassic",
+  "vehicles-cars-suv": "suv",
+  "vehicles-cars-super": "super",
+  "vehicles-cars-unique": "unique",
+  "vehicles-cars-spawns": "spawn",
+  "vehicles-industrial-bus": "bus",
+  "vehicles-industrial-law": "badge",
+  "vehicles-industrial-other": "otherTruck",
+  "vehicles-industrial-plant": "digger",
+  "vehicles-industrial-trucks": "truck",
+  "vehicles-industrial-utility": "utility",
+  "vehicles-industrial-vans": "van",
+  "vehicles-trailers": "trailer",
+};
+
+export function symbolForBranch(id) {
+  const top = String(id || "").split("-")[0];
+  return {
+    icon: SUB_ICON[id] || GROUP_ICON[id] || GROUP_ICON[top] || "pin",
+    color: GROUP_COLOR[top] || GROUP_COLOR[id] || GROUP_COLOR.vehicles,
+  };
+}
+
+export function symbolForCategory(category) {
+  const place = placeOf(category);
+  if (!place) return symbolForBranch("vehicles");
+  return symbolForBranch(place.sub);
+}
